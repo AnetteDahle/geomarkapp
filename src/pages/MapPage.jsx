@@ -2,7 +2,7 @@ import React, { useState, useCallback, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { List, LogIn, LogOut, MapPin, Plus } from 'lucide-react';
+import { List, LogIn, LogOut, MapPin, SlidersHorizontal } from 'lucide-react';
 import { useAuth } from '@/lib/AuthContext';
 import { base44 } from '@/api/base44Client';
 import useLocalReminders from '@/hooks/useLocalReminders';
@@ -13,6 +13,7 @@ import CreateReminderSheet from '@/components/map/CreateReminderSheet';
 import EditReminderSheet from '@/components/map/EditReminderSheet';
 import ReminderListDrawer from '@/components/map/ReminderListDrawer';
 import ProximityToast from '@/components/map/ProximityToast';
+import TagFilterBar, { ALL_TAGS } from '@/components/map/TagFilterBar';
 
 export default function MapPage() {
   const { user } = useAuth();
@@ -33,6 +34,8 @@ export default function MapPage() {
   const [editingReminder, setEditingReminder] = useState(null);
   const [editOpen, setEditOpen] = useState(false);
   const [notification, setNotification] = useState(null);
+  const [activeTags, setActiveTags] = useState([...ALL_TAGS]);
+  const [filterOpen, setFilterOpen] = useState(false);
 
   const handleProximity = useCallback((reminder, distance) => {
     setNotification({ ...reminder, distance });
@@ -65,6 +68,15 @@ export default function MapPage() {
     await updateReminder(id, data);
   }, [updateReminder]);
 
+  const toggleTag = useCallback((tag) => {
+    setActiveTags(prev =>
+      prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag]
+    );
+  }, []);
+
+  // Reminders visible on map: those matching active tags (untagged always shown)
+  const visibleReminders = reminders.filter(r => !r.tag || activeTags.includes(r.tag));
+
   const handleLogout = () => {
     base44.auth.logout('/');
   };
@@ -92,6 +104,14 @@ export default function MapPage() {
           >
             <List className="w-4 h-4" />
           </Button>
+          <Button
+            variant={filterOpen ? 'default' : 'secondary'}
+            size="icon"
+            className="h-10 w-10 rounded-xl shadow-lg bg-card/90 backdrop-blur-md border border-border/50"
+            onClick={() => setFilterOpen(o => !o)}
+          >
+            <SlidersHorizontal className="w-4 h-4" />
+          </Button>
 
           {isGuest ? (
             <Link to="/login">
@@ -116,8 +136,18 @@ export default function MapPage() {
         </div>
       </div>
 
+      {/* Filter bar */}
+      {filterOpen && (
+        <div className="absolute top-16 left-3 right-3 z-[1000] pointer-events-auto">
+          <div className="bg-card/95 backdrop-blur-md rounded-xl shadow-lg px-4 py-3 border border-border/50">
+            <p className="text-xs font-medium text-muted-foreground mb-2">Filter by category</p>
+            <TagFilterBar activeTags={activeTags} onToggle={toggleTag} />
+          </div>
+        </div>
+      )}
+
       {/* Instruction hint */}
-      {reminders.length === 0 && !isLoading && (
+      {reminders.length === 0 && !isLoading && !filterOpen && (
         <div className="absolute bottom-24 left-1/2 -translate-x-1/2 z-[1000] pointer-events-none">
           <div className="bg-card/90 backdrop-blur-md rounded-xl shadow-lg px-5 py-3 border border-border/50 text-center">
             <p className="text-sm font-medium text-foreground">Tap anywhere on the map</p>
@@ -129,7 +159,7 @@ export default function MapPage() {
       {/* Map */}
       <div className="flex-1">
         <ReminderMap
-          reminders={reminders}
+          reminders={visibleReminders}
           onMapClick={handleMapClick}
           onDelete={handleDelete}
           onEdit={handleEdit}

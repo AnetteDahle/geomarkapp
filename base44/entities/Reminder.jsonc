@@ -31,6 +31,22 @@
       "type": "boolean",
       "default": true,
       "description": "Whether this reminder is currently active"
+    },
+    "tag": {
+      "type": "string",
+      "enum": [
+        "Work",
+        "Home",
+        "Shopping",
+        "Health",
+        "Travel",
+        "Other"
+      ],
+      "description": "Category tag for the reminder"
+    },
+    "scheduled_time": {
+      "type": "string",
+      "description": "Time in HH:MM format. If set, reminder only triggers within this hour."
     }
   },
   "required": [

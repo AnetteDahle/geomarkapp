@@ -2,7 +2,8 @@ import React from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Trash2, MapPin, Navigation, Pencil } from 'lucide-react';
+import { Trash2, MapPin, Navigation, Pencil, Clock } from 'lucide-react';
+import { getTagColor } from './TagFilterBar';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function ReminderListDrawer({ open, onOpenChange, reminders, onDelete, onEdit }) {
@@ -52,9 +53,19 @@ export default function ReminderListDrawer({ open, onOpenChange, reminders, onDe
                         <MapPin className="w-3 h-3" /> {r.address}
                       </p>
                     )}
-                    <p className="text-xs text-muted-foreground mt-1 ml-4">
-                      {r.radius_meters || 200}m radius
-                    </p>
+                    <div className="flex items-center gap-2 mt-1.5 ml-4 flex-wrap">
+                      <span className="text-xs text-muted-foreground">{r.radius_meters || 200}m radius</span>
+                      {r.tag && (
+                        <span className={`px-2 py-0.5 rounded-full text-xs font-medium border ${getTagColor(r.tag, false)}`}>
+                          {r.tag}
+                        </span>
+                      )}
+                      {r.scheduled_time && (
+                        <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                          <Clock className="w-3 h-3" /> {r.scheduled_time}
+                        </span>
+                      )}
+                    </div>
                   </div>
                   <div className="flex gap-1 shrink-0">
                     <Button

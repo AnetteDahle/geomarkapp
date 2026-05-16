@@ -20,8 +20,20 @@ export default function useProximityWatch(reminders, onProximity) {
     const { latitude, longitude } = pos.coords;
     setUserPosition({ lat: latitude, lng: longitude });
 
+    const now = new Date();
+    const currentHour = now.getHours();
+    const currentMinute = now.getMinutes();
+
     reminders.forEach((reminder) => {
       if (!reminder.is_active) return;
+
+      // Time-based check: if scheduled_time is set, only trigger within that hour
+      if (reminder.scheduled_time) {
+        const [schedHour, schedMinute] = reminder.scheduled_time.split(':').map(Number);
+        if (currentHour !== schedHour) return;
+        // Only trigger in the scheduled hour (minute doesn't matter — just the hour window)
+      }
+
       const dist = getDistanceMeters(latitude, longitude, reminder.latitude, reminder.longitude);
       const radius = reminder.radius_meters || 200;
       const key = reminder.id;
