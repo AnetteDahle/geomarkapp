@@ -10,6 +10,7 @@ import useCloudReminders from '@/hooks/useCloudReminders';
 import useProximityWatch from '@/hooks/useProximityWatch';
 import ReminderMap from '@/components/map/ReminderMap';
 import CreateReminderSheet from '@/components/map/CreateReminderSheet';
+import EditReminderSheet from '@/components/map/EditReminderSheet';
 import ReminderListDrawer from '@/components/map/ReminderListDrawer';
 import ProximityToast from '@/components/map/ProximityToast';
 
@@ -24,10 +25,13 @@ export default function MapPage() {
   const isLoading = isGuest ? local.isLoading : cloud.isLoading;
   const createReminder = isGuest ? local.create : cloud.create;
   const deleteReminder = isGuest ? local.remove : cloud.remove;
+  const updateReminder = isGuest ? local.update : cloud.update;
 
   const [selectedLocation, setSelectedLocation] = useState(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [listOpen, setListOpen] = useState(false);
+  const [editingReminder, setEditingReminder] = useState(null);
+  const [editOpen, setEditOpen] = useState(false);
   const [notification, setNotification] = useState(null);
 
   const handleProximity = useCallback((reminder, distance) => {
@@ -51,6 +55,15 @@ export default function MapPage() {
   const handleDelete = useCallback(async (id) => {
     await deleteReminder(id);
   }, [deleteReminder]);
+
+  const handleEdit = useCallback((reminder) => {
+    setEditingReminder(reminder);
+    setEditOpen(true);
+  }, []);
+
+  const handleUpdate = useCallback(async (id, data) => {
+    await updateReminder(id, data);
+  }, [updateReminder]);
 
   const handleLogout = () => {
     base44.auth.logout('/');
@@ -119,6 +132,7 @@ export default function MapPage() {
           reminders={reminders}
           onMapClick={handleMapClick}
           onDelete={handleDelete}
+          onEdit={handleEdit}
           userPosition={userPosition}
           selectedLocation={selectedLocation}
         />
@@ -140,6 +154,14 @@ export default function MapPage() {
         onOpenChange={setListOpen}
         reminders={reminders}
         onDelete={handleDelete}
+        onEdit={handleEdit}
+      />
+
+      <EditReminderSheet
+        open={editOpen}
+        onOpenChange={setEditOpen}
+        reminder={editingReminder}
+        onSave={handleUpdate}
       />
 
       {/* Proximity notification */}

@@ -54,7 +54,7 @@ function FlyToUser({ userPosition }) {
   return null;
 }
 
-export default function ReminderMap({ reminders, onMapClick, onDelete, userPosition, selectedLocation }) {
+export default function ReminderMap({ reminders, onMapClick, onDelete, onEdit, userPosition, selectedLocation }) {
   const defaultCenter = [51.505, -0.09];
   const center = userPosition ? [userPosition.lat, userPosition.lng] : defaultCenter;
 
@@ -92,12 +92,20 @@ export default function ReminderMap({ reminders, onMapClick, onDelete, userPosit
                 {r.note && <p className="text-xs text-gray-500 mt-1">{r.note}</p>}
                 {r.address && <p className="text-xs text-gray-400 mt-1">{r.address}</p>}
                 <p className="text-xs text-gray-400 mt-1">Radius: {r.radius_meters || 200}m</p>
-                <button
-                  onClick={() => onDelete(r.id)}
-                  className="mt-2 flex items-center gap-1 text-xs text-red-500 hover:text-red-700 transition-colors"
-                >
-                  <Trash2 className="w-3 h-3" /> Remove
-                </button>
+                <div className="mt-2 flex items-center gap-3">
+                  <button
+                    onClick={() => onEdit && onEdit(r)}
+                    className="flex items-center gap-1 text-xs text-blue-500 hover:text-blue-700 transition-colors"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    onClick={() => onDelete(r.id)}
+                    className="flex items-center gap-1 text-xs text-red-500 hover:text-red-700 transition-colors"
+                  >
+                    <Trash2 className="w-3 h-3" /> Remove
+                  </button>
+                </div>
               </div>
             </Popup>
           </Marker>

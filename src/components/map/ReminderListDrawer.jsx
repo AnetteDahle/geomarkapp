@@ -2,10 +2,10 @@ import React from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Trash2, MapPin, Navigation } from 'lucide-react';
+import { Trash2, MapPin, Navigation, Pencil } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-export default function ReminderListDrawer({ open, onOpenChange, reminders, onDelete }) {
+export default function ReminderListDrawer({ open, onOpenChange, reminders, onDelete, onEdit }) {
   const activeReminders = reminders.filter(r => r.is_active);
   const inactiveReminders = reminders.filter(r => !r.is_active);
 
@@ -56,14 +56,24 @@ export default function ReminderListDrawer({ open, onOpenChange, reminders, onDe
                       {r.radius_meters || 200}m radius
                     </p>
                   </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="shrink-0 text-muted-foreground hover:text-destructive h-8 w-8"
-                    onClick={() => onDelete(r.id)}
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </Button>
+                  <div className="flex gap-1 shrink-0">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="text-muted-foreground hover:text-primary h-8 w-8"
+                      onClick={() => onEdit(r)}
+                    >
+                      <Pencil className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="text-muted-foreground hover:text-destructive h-8 w-8"
+                      onClick={() => onDelete(r.id)}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
                 </div>
               </motion.div>
             ))}
