@@ -1,0 +1,41 @@
+{
+  "name": "Reminder",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Title of the reminder"
+    },
+    "note": {
+      "type": "string",
+      "description": "Additional note or details"
+    },
+    "latitude": {
+      "type": "number",
+      "description": "Latitude of the reminder location"
+    },
+    "longitude": {
+      "type": "number",
+      "description": "Longitude of the reminder location"
+    },
+    "radius_meters": {
+      "type": "number",
+      "default": 200,
+      "description": "Proximity radius in meters"
+    },
+    "address": {
+      "type": "string",
+      "description": "Human-readable address or location name"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether this reminder is currently active"
+    }
+  },
+  "required": [
+    "title",
+    "latitude",
+    "longitude"
+  ]
+}

@@ -1,0 +1,75 @@
+import React from 'react';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Trash2, MapPin, Navigation } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+
+export default function ReminderListDrawer({ open, onOpenChange, reminders, onDelete }) {
+  const activeReminders = reminders.filter(r => r.is_active);
+  const inactiveReminders = reminders.filter(r => !r.is_active);
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent className="sm:max-w-md overflow-y-auto">
+        <SheetHeader>
+          <SheetTitle className="font-heading flex items-center gap-2">
+            <Navigation className="w-5 h-5 text-primary" />
+            My Reminders
+            <Badge variant="secondary" className="ml-2">{reminders.length}</Badge>
+          </SheetTitle>
+        </SheetHeader>
+
+        <div className="mt-6 space-y-3">
+          {reminders.length === 0 && (
+            <div className="text-center py-12 text-muted-foreground">
+              <MapPin className="w-10 h-10 mx-auto mb-3 opacity-30" />
+              <p className="text-sm">No reminders yet</p>
+              <p className="text-xs mt-1">Tap on the map to create one</p>
+            </div>
+          )}
+
+          <AnimatePresence>
+            {reminders.map((r) => (
+              <motion.div
+                key={r.id}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, x: -50 }}
+                className="group relative bg-card border border-border rounded-lg p-4 hover:shadow-md transition-shadow"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 rounded-full bg-primary shrink-0" />
+                      <h3 className="font-medium text-sm truncate">{r.title}</h3>
+                    </div>
+                    {r.note && (
+                      <p className="text-xs text-muted-foreground mt-1 ml-4 line-clamp-2">{r.note}</p>
+                    )}
+                    {r.address && (
+                      <p className="text-xs text-muted-foreground mt-1 ml-4 flex items-center gap-1">
+                        <MapPin className="w-3 h-3" /> {r.address}
+                      </p>
+                    )}
+                    <p className="text-xs text-muted-foreground mt-1 ml-4">
+                      {r.radius_meters || 200}m radius
+                    </p>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="shrink-0 text-muted-foreground hover:text-destructive h-8 w-8"
+                    onClick={() => onDelete(r.id)}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}
