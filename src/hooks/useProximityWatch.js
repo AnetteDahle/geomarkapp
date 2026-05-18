@@ -12,26 +12,31 @@ function getDistanceMeters(lat1, lon1, lat2, lon2) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-export default function useProximityWatch(reminders, onProximity) {
+// Normal: high-accuracy, poll every ~10s
+// Power saving: low-accuracy, poll every ~60s
+const NORMAL_OPTIONS = { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 };
+const POWER_SAVE_OPTIONS = { enableHighAccuracy: false, maximumAge: 60000, timeout: 30000 };
+
+export default function useProximityWatch(reminders, onProximity, powerSaving = false) {
   const triggeredRef = useRef(new Set());
   const [userPosition, setUserPosition] = useState(null);
+  const lastPositionRef = useRef(null);
+  const intervalRef = useRef(null);
 
   const checkProximity = useCallback((pos) => {
     const { latitude, longitude } = pos.coords;
     setUserPosition({ lat: latitude, lng: longitude });
+    lastPositionRef.current = { lat: latitude, lng: longitude };
 
     const now = new Date();
     const currentHour = now.getHours();
-    const currentMinute = now.getMinutes();
 
     reminders.forEach((reminder) => {
-      if (!reminder.is_active) return;
+      if (!reminder.is_active || reminder.archived) return;
 
-      // Time-based check: if scheduled_time is set, only trigger within that hour
       if (reminder.scheduled_time) {
-        const [schedHour, schedMinute] = reminder.scheduled_time.split(':').map(Number);
+        const [schedHour] = reminder.scheduled_time.split(':').map(Number);
         if (currentHour !== schedHour) return;
-        // Only trigger in the scheduled hour (minute doesn't matter — just the hour window)
       }
 
       const dist = getDistanceMeters(latitude, longitude, reminder.latitude, reminder.longitude);
@@ -50,14 +55,19 @@ export default function useProximityWatch(reminders, onProximity) {
   useEffect(() => {
     if (!navigator.geolocation) return;
 
-    const watchId = navigator.geolocation.watchPosition(checkProximity, () => {}, {
-      enableHighAccuracy: true,
-      maximumAge: 10000,
-      timeout: 15000,
-    });
+    const options = powerSaving ? POWER_SAVE_OPTIONS : NORMAL_OPTIONS;
 
-    return () => navigator.geolocation.clearWatch(watchId);
-  }, [checkProximity]);
+    if (powerSaving) {
+      // In power saving mode use one-shot getCurrentPosition on a longer interval
+      const poll = () => navigator.geolocation.getCurrentPosition(checkProximity, () => {}, options);
+      poll();
+      intervalRef.current = setInterval(poll, 60000);
+      return () => clearInterval(intervalRef.current);
+    } else {
+      const watchId = navigator.geolocation.watchPosition(checkProximity, () => {}, options);
+      return () => navigator.geolocation.clearWatch(watchId);
+    }
+  }, [checkProximity, powerSaving]);
 
   return userPosition;
 }

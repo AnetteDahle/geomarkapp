@@ -24,11 +24,16 @@ export default function useCloudReminders() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['reminders'] }),
   });
 
+  const archive = (id) => updateMutation.mutateAsync({ id, data: { archived: true, archived_date: new Date().toISOString(), is_active: false } });
+  const revive = (id) => updateMutation.mutateAsync({ id, data: { archived: false, archived_date: null, is_active: true } });
+
   return {
     reminders,
     isLoading,
     create: (data) => createMutation.mutateAsync(data),
     remove: (id) => removeMutation.mutateAsync(id),
     update: (id, data) => updateMutation.mutateAsync({ id, data }),
+    archive,
+    revive,
   };
 }

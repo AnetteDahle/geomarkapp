@@ -1,22 +1,24 @@
 import React, { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
-import { Trash2, LogOut, LogIn, User } from 'lucide-react';
+import { User, Image, Palette, Zap, Info, LogIn } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { base44 } from '@/api/base44Client';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import SettingsAccount from '@/components/settings/SettingsAccount';
+import SettingsProfile from '@/components/settings/SettingsProfile';
+import SettingsTheme from '@/components/settings/SettingsTheme';
+import SettingsPowerSaving from '@/components/settings/SettingsPowerSaving';
+import SettingsAbout from '@/components/settings/SettingsAbout';
 
-export default function SettingsPanel({ user, onLogout }) {
-  const [deleting, setDeleting] = useState(false);
+const NAV_ITEMS = [
+  { id: 'account', label: 'Account', icon: User },
+  { id: 'profile', label: 'Profile', icon: Image },
+  { id: 'theme', label: 'Theme', icon: Palette },
+  { id: 'power', label: 'Power Saving', icon: Zap },
+  { id: 'about', label: 'About', icon: Info },
+];
 
-  const handleDeleteAccount = async () => {
-    setDeleting(true);
-    try {
-      await base44.entities.User.delete(user.id);
-      base44.auth.logout('/');
-    } catch {
-      setDeleting(false);
-    }
-  };
+export default function SettingsPanel({ user, onLogout, powerSaving, onTogglePowerSaving }) {
+  const [section, setSection] = useState('account');
 
   if (!user) {
     return (
@@ -27,7 +29,7 @@ export default function SettingsPanel({ user, onLogout }) {
         <div className="text-center">
           <h2 className="font-heading font-bold text-xl text-foreground">Guest Mode</h2>
           <p className="text-sm text-muted-foreground mt-2">
-            Sign in to sync your reminders across devices and unlock more features.
+            Sign in to sync reminders and access all settings.
           </p>
         </div>
         <Link to="/login" className="w-full max-w-xs">
@@ -37,65 +39,63 @@ export default function SettingsPanel({ user, onLogout }) {
           </Button>
         </Link>
         <Link to="/register" className="w-full max-w-xs">
-          <Button variant="outline" className="w-full h-12 font-medium">
-            Create account
-          </Button>
+          <Button variant="outline" className="w-full h-12 font-medium">Create account</Button>
         </Link>
+        {/* Still show theme & power for guests */}
+        <div className="w-full max-w-xs space-y-2 border-t border-border pt-4">
+          <Button variant="ghost" className="w-full h-11 justify-start" onClick={() => setSection(section === 'theme' ? '' : 'theme')}>
+            <Palette className="w-4 h-4 mr-2" /> Theme
+          </Button>
+          <Button variant="ghost" className="w-full h-11 justify-start" onClick={() => setSection(section === 'power' ? '' : 'power')}>
+            <Zap className="w-4 h-4 mr-2" /> Power Saving
+          </Button>
+          <Button variant="ghost" className="w-full h-11 justify-start" onClick={() => setSection(section === 'about' ? '' : 'about')}>
+            <Info className="w-4 h-4 mr-2" /> About
+          </Button>
+        </div>
+        {section === 'theme' && <div className="w-full max-w-xs"><SettingsTheme /></div>}
+        {section === 'power' && <div className="w-full max-w-xs"><SettingsPowerSaving enabled={powerSaving} onToggle={onTogglePowerSaving} /></div>}
+        {section === 'about' && <div className="w-full max-w-xs"><SettingsAbout /></div>}
       </div>
     );
   }
 
+  const renderSection = () => {
+    switch (section) {
+      case 'account': return <SettingsAccount user={user} onLogout={onLogout} />;
+      case 'profile': return <SettingsProfile user={user} />;
+      case 'theme': return <SettingsTheme />;
+      case 'power': return <SettingsPowerSaving enabled={powerSaving} onToggle={onTogglePowerSaving} />;
+      case 'about': return <SettingsAbout />;
+      default: return null;
+    }
+  };
+
   return (
-    <div className="flex flex-col h-full px-5 pt-8 pb-4 gap-4">
-      {/* Account info */}
-      <div className="bg-secondary/50 rounded-xl p-4">
-        <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide mb-1">Signed in as</p>
-        <p className="font-medium text-foreground truncate">{user.full_name || user.email}</p>
-        <p className="text-sm text-muted-foreground truncate">{user.email}</p>
+    <div className="flex h-full">
+      {/* Sidebar */}
+      <div className="w-20 sm:w-48 border-r border-border bg-muted/20 flex flex-col py-4 gap-1 shrink-0">
+        {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
+          <button
+            key={id}
+            onClick={() => setSection(id)}
+            className={cn(
+              'flex flex-col sm:flex-row items-center sm:items-center gap-1 sm:gap-3 px-2 sm:px-4 py-3 text-xs sm:text-sm font-medium transition-colors rounded-lg mx-1 sm:mx-2 text-center sm:text-left',
+              section === id
+                ? 'bg-primary/10 text-primary'
+                : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+            )}
+          >
+            <Icon className="w-4 h-4 shrink-0" />
+            <span className="hidden sm:block">{label}</span>
+            <span className="block sm:hidden text-[9px] leading-tight">{label}</span>
+          </button>
+        ))}
       </div>
 
-      <div className="flex-1" />
-
-      {/* Actions */}
-      <div className="space-y-3">
-        <Button
-          variant="outline"
-          className="w-full h-12 font-medium"
-          onClick={onLogout}
-        >
-          <LogOut className="w-4 h-4 mr-2" />
-          Log out
-        </Button>
-
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <Button
-              variant="destructive"
-              className="w-full h-12 font-medium"
-              disabled={deleting}
-            >
-              <Trash2 className="w-4 h-4 mr-2" />
-              {deleting ? 'Deleting...' : 'Delete Account'}
-            </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Delete account?</AlertDialogTitle>
-              <AlertDialogDescription>
-                This will permanently delete your account and all your reminders. This action cannot be undone.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel className="h-11">Cancel</AlertDialogCancel>
-              <AlertDialogAction
-                className="h-11 bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                onClick={handleDeleteAccount}
-              >
-                Delete permanently
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+      {/* Content */}
+      <div className="flex-1 overflow-y-auto p-5">
+        {renderSection()}
       </div>
     </div>
   );

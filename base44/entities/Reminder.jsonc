@@ -47,6 +47,23 @@
     "scheduled_time": {
       "type": "string",
       "description": "Time in HH:MM format. If set, reminder only triggers within this hour."
+    },
+    "archived": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this reminder is archived"
+    },
+    "archived_date": {
+      "type": "string",
+      "description": "ISO date when the reminder was archived"
+    },
+    "color": {
+      "type": "string",
+      "description": "Custom hex color for this pin (premium)"
+    },
+    "group_id": {
+      "type": "string",
+      "description": "ID of the ReminderGroup this pin belongs to"
     }
   },
   "required": [

@@ -28,6 +28,7 @@ export default function useLocalReminders() {
       created_date: new Date().toISOString(),
       is_active: data.is_active ?? true,
       radius_meters: data.radius_meters ?? 200,
+      archived: false,
     };
     setReminders(prev => {
       const updated = [...prev, newReminder];
@@ -53,5 +54,13 @@ export default function useLocalReminders() {
     });
   }, []);
 
-  return { reminders, isLoading, create, remove, update };
+  const archive = useCallback((id) => {
+    update(id, { archived: true, archived_date: new Date().toISOString(), is_active: false });
+  }, [update]);
+
+  const revive = useCallback((id) => {
+    update(id, { archived: false, archived_date: null, is_active: true });
+  }, [update]);
+
+  return { reminders, isLoading, create, remove, update, archive, revive };
 }
