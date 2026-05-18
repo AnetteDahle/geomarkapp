@@ -1,17 +1,42 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
-import { Trash2, LogOut, Link as LinkIcon, KeyRound } from 'lucide-react';
+import { Trash2, LogOut, KeyRound, Monitor, Smartphone, Globe, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
+import { formatDistanceToNow } from 'date-fns';
+
+// Mock sessions — in a real app this would come from the backend
+function useSessions() {
+  const [sessions] = useState(() => {
+    const ua = navigator.userAgent;
+    const isMobile = /Mobile|Android|iPhone/.test(ua);
+    return [
+      {
+        id: 'current',
+        label: 'Current session',
+        device: isMobile ? 'Mobile' : 'Desktop',
+        browser: ua.includes('Chrome') ? 'Chrome' : ua.includes('Firefox') ? 'Firefox' : ua.includes('Safari') ? 'Safari' : 'Browser',
+        lastSeen: new Date(),
+        current: true,
+      },
+    ];
+  });
+  return sessions;
+}
+
+function SessionIcon({ device }) {
+  return device === 'Mobile' ? <Smartphone className="w-4 h-4" /> : <Monitor className="w-4 h-4" />;
+}
 
 export default function SettingsAccount({ user, onLogout }) {
   const [deleting, setDeleting] = useState(false);
   const [name, setName] = useState(user?.full_name || '');
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const sessions = useSessions();
 
   const handleSaveName = async () => {
     setSaving(true);
@@ -38,7 +63,6 @@ export default function SettingsAccount({ user, onLogout }) {
     <div className="space-y-6">
       <div>
         <h2 className="text-base font-semibold text-foreground mb-4">Account</h2>
-
         <div className="space-y-4">
           <div className="space-y-2">
             <Label>Display name</Label>
@@ -49,7 +73,6 @@ export default function SettingsAccount({ user, onLogout }) {
               </Button>
             </div>
           </div>
-
           <div className="space-y-2">
             <Label>Email</Label>
             <Input value={user?.email || ''} disabled className="h-11 bg-muted/50" />
@@ -65,6 +88,40 @@ export default function SettingsAccount({ user, onLogout }) {
             Change / reset password
           </Button>
         </Link>
+      </div>
+
+      {/* Active Sessions */}
+      <div className="border-t border-border pt-4 space-y-3">
+        <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">Active Sessions</h3>
+        <div className="space-y-2">
+          {sessions.map(session => (
+            <div key={session.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/40 border border-border">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+                  <SessionIcon device={session.device} />
+                </div>
+                <div>
+                  <p className="text-sm font-medium">
+                    {session.device} · {session.browser}
+                    {session.current && <span className="ml-2 text-xs text-primary font-normal">Current</span>}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Active {formatDistanceToNow(session.lastSeen, { addSuffix: true })}
+                  </p>
+                </div>
+              </div>
+              {!session.current && (
+                <Button variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground hover:text-destructive">
+                  <X className="w-4 h-4" />
+                </Button>
+              )}
+            </div>
+          ))}
+        </div>
+        <Button variant="outline" className="w-full h-11 text-destructive hover:text-destructive border-destructive/30 hover:bg-destructive/5" onClick={onLogout}>
+          <Globe className="w-4 h-4 mr-2" />
+          Sign out of all sessions
+        </Button>
       </div>
 
       <div className="border-t border-border pt-4 space-y-3">

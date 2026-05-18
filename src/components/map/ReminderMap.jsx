@@ -1,11 +1,9 @@
 import React, { useEffect, useRef } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Circle, useMapEvents, useMap } from 'react-leaflet';
-import { MapPin, Trash2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Trash2 } from 'lucide-react';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 
-// Fix default marker icon issue with webpack/vite
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
   iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png',
@@ -16,26 +14,27 @@ L.Icon.Default.mergeOptions({
 const tealIcon = new L.Icon({
   iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png',
   shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41],
+  iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34], shadowSize: [41, 41],
 });
 
 const userIcon = new L.Icon({
   iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png',
   shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41],
+  iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34], shadowSize: [41, 41],
 });
 
-function MapClickHandler({ onMapClick }) {
+// Reports map center on every move when in placing mode
+function MapCenterTracker({ onCenterChange, active }) {
+  const map = useMapEvents({
+    move() { if (active) onCenterChange(map.getCenter()); },
+    moveend() { if (active) onCenterChange(map.getCenter()); },
+  });
+  return null;
+}
+
+function MapClickHandler({ onMapClick, active }) {
   useMapEvents({
-    click(e) {
-      onMapClick(e.latlng);
-    },
+    click(e) { if (active) onMapClick(e.latlng); },
   });
   return null;
 }
@@ -43,84 +42,87 @@ function MapClickHandler({ onMapClick }) {
 function FlyToUser({ userPosition }) {
   const map = useMap();
   const hasFlewRef = useRef(false);
-
   useEffect(() => {
     if (userPosition && !hasFlewRef.current) {
       map.flyTo([userPosition.lat, userPosition.lng], 15, { duration: 1.5 });
       hasFlewRef.current = true;
     }
   }, [userPosition, map]);
-
   return null;
 }
 
-export default function ReminderMap({ reminders, onMapClick, onDelete, onEdit, userPosition, selectedLocation }) {
+export default function ReminderMap({
+  reminders, onMapClick, onDelete, onEdit,
+  userPosition, selectedLocation,
+  placingMode = false, onCenterChange,
+}) {
   const defaultCenter = [51.505, -0.09];
   const center = userPosition ? [userPosition.lat, userPosition.lng] : defaultCenter;
 
   return (
-    <MapContainer center={center} zoom={13} className="h-full w-full rounded-lg z-0">
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-      />
-      <MapClickHandler onMapClick={onMapClick} />
-      <FlyToUser userPosition={userPosition} />
+    <div className="relative h-full w-full">
+      <MapContainer center={center} zoom={13} className="h-full w-full rounded-lg z-0">
+        <TileLayer
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        />
+        <MapClickHandler onMapClick={onMapClick} active={!placingMode} />
+        <MapCenterTracker onCenterChange={onCenterChange} active={placingMode} />
+        <FlyToUser userPosition={userPosition} />
 
-      {userPosition && (
-        <Marker position={[userPosition.lat, userPosition.lng]} icon={userIcon}>
-          <Popup>
-            <span className="font-medium">You are here</span>
-          </Popup>
-        </Marker>
-      )}
-
-      {selectedLocation && (
-        <Marker position={[selectedLocation.lat, selectedLocation.lng]}>
-          <Popup>
-            <span className="text-sm">New reminder location</span>
-          </Popup>
-        </Marker>
-      )}
-
-      {reminders.map((r) => (
-        <React.Fragment key={r.id}>
-          <Marker position={[r.latitude, r.longitude]} icon={tealIcon}>
-            <Popup>
-              <div className="min-w-[160px]">
-                <p className="font-semibold text-sm">{r.title}</p>
-                {r.note && <p className="text-xs text-gray-500 mt-1">{r.note}</p>}
-                {r.address && <p className="text-xs text-gray-400 mt-1">{r.address}</p>}
-                <p className="text-xs text-gray-400 mt-1">Radius: {r.radius_meters || 200}m</p>
-                <div className="mt-2 flex items-center gap-3">
-                  <button
-                    onClick={() => onEdit && onEdit(r)}
-                    className="flex items-center gap-1 text-xs text-blue-500 hover:text-blue-700 transition-colors"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    onClick={() => onDelete(r.id)}
-                    className="flex items-center gap-1 text-xs text-red-500 hover:text-red-700 transition-colors"
-                  >
-                    <Trash2 className="w-3 h-3" /> Remove
-                  </button>
-                </div>
-              </div>
-            </Popup>
+        {userPosition && (
+          <Marker position={[userPosition.lat, userPosition.lng]} icon={userIcon}>
+            <Popup><span className="font-medium">You are here</span></Popup>
           </Marker>
-          <Circle
-            center={[r.latitude, r.longitude]}
-            radius={r.radius_meters || 200}
-            pathOptions={{
-              color: 'hsl(174, 62%, 40%)',
-              fillColor: 'hsl(174, 62%, 40%)',
-              fillOpacity: 0.1,
-              weight: 1.5,
-            }}
-          />
-        </React.Fragment>
-      ))}
-    </MapContainer>
+        )}
+
+        {!placingMode && selectedLocation && (
+          <Marker position={[selectedLocation.lat, selectedLocation.lng]}>
+            <Popup><span className="text-sm">New reminder location</span></Popup>
+          </Marker>
+        )}
+
+        {reminders.map((r) => (
+          <React.Fragment key={r.id}>
+            <Marker position={[r.latitude, r.longitude]} icon={tealIcon}>
+              <Popup>
+                <div className="min-w-[160px]">
+                  <p className="font-semibold text-sm">{r.title}</p>
+                  {r.note && <p className="text-xs text-gray-500 mt-1">{r.note}</p>}
+                  {r.address && <p className="text-xs text-gray-400 mt-1">{r.address}</p>}
+                  <p className="text-xs text-gray-400 mt-1">Radius: {r.radius_meters || 200}m</p>
+                  <div className="mt-2 flex items-center gap-3">
+                    <button onClick={() => onEdit && onEdit(r)} className="text-xs text-blue-500 hover:text-blue-700">Edit</button>
+                    <button onClick={() => onDelete(r.id)} className="flex items-center gap-1 text-xs text-red-500 hover:text-red-700">
+                      <Trash2 className="w-3 h-3" /> Remove
+                    </button>
+                  </div>
+                </div>
+              </Popup>
+            </Marker>
+            <Circle
+              center={[r.latitude, r.longitude]}
+              radius={r.radius_meters || 200}
+              pathOptions={{ color: 'hsl(174, 62%, 40%)', fillColor: 'hsl(174, 62%, 40%)', fillOpacity: 0.1, weight: 1.5 }}
+            />
+          </React.Fragment>
+        ))}
+      </MapContainer>
+
+      {/* Crosshair for placing mode */}
+      {placingMode && (
+        <div className="absolute inset-0 pointer-events-none z-[500] flex items-center justify-center">
+          <div className="relative flex items-center justify-center">
+            {/* Pulsing ring */}
+            <div className="absolute w-10 h-10 rounded-full border-2 border-primary animate-ping opacity-40" />
+            {/* Crosshair lines */}
+            <div className="absolute w-8 h-px bg-primary" />
+            <div className="absolute w-px h-8 bg-primary" />
+            {/* Center dot */}
+            <div className="w-3 h-3 rounded-full bg-primary border-2 border-white shadow-lg" />
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

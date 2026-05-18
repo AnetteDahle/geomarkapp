@@ -1,14 +1,87 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
-import { MapPin, Save } from 'lucide-react';
+import { MapPin, Save, Search, X } from 'lucide-react';
 import { ALL_TAGS, getTagColor } from './TagFilterBar';
 
-export default function CreateReminderSheet({ open, onOpenChange, location, onCreate }) {
+function AddressSearch({ value, onChange, onSelectCoords }) {
+  const [query, setQuery] = useState(value || '');
+  const [suggestions, setSuggestions] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const debounceRef = useRef(null);
+
+  useEffect(() => { setQuery(value || ''); }, [value]);
+
+  const search = (q) => {
+    setQuery(q);
+    onChange(q);
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    if (q.length < 3) { setSuggestions([]); return; }
+    debounceRef.current = setTimeout(async () => {
+      setLoading(true);
+      try {
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}&limit=5&addressdetails=1`,
+          { headers: { 'Accept-Language': 'en' } }
+        );
+        const data = await res.json();
+        setSuggestions(data);
+      } catch { /* ignore */ }
+      setLoading(false);
+    }, 400);
+  };
+
+  const select = (item) => {
+    setQuery(item.display_name);
+    onChange(item.display_name);
+    setSuggestions([]);
+    if (onSelectCoords) onSelectCoords({ lat: parseFloat(item.lat), lng: parseFloat(item.lon) });
+  };
+
+  return (
+    <div className="relative">
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+        <input
+          type="text"
+          className="flex h-11 w-full rounded-md border border-input bg-transparent pl-9 pr-8 py-1 text-base shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          placeholder="Search address…"
+          value={query}
+          onChange={e => search(e.target.value)}
+          style={{ userSelect: 'text', WebkitUserSelect: 'text' }}
+        />
+        {query && (
+          <button className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" onClick={() => { setQuery(''); onChange(''); setSuggestions([]); }}>
+            <X className="w-4 h-4" />
+          </button>
+        )}
+      </div>
+      {(suggestions.length > 0 || loading) && (
+        <div className="absolute z-50 w-full mt-1 bg-popover border border-border rounded-lg shadow-lg overflow-hidden">
+          {loading && <div className="px-3 py-2 text-sm text-muted-foreground">Searching…</div>}
+          {suggestions.map((s) => (
+            <button
+              key={s.place_id}
+              className="w-full text-left px-3 py-2.5 text-sm hover:bg-muted/50 border-b border-border/50 last:border-0 transition-colors"
+              onClick={() => select(s)}
+            >
+              <p className="font-medium text-foreground leading-snug line-clamp-1">
+                {s.address?.road || s.address?.pedestrian || s.name || s.display_name.split(',')[0]}
+              </p>
+              <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">{s.display_name}</p>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function CreateReminderSheet({ open, onOpenChange, location, onCreate, onLocationChange }) {
   const [title, setTitle] = useState('');
   const [note, setNote] = useState('');
   const [address, setAddress] = useState('');
@@ -38,7 +111,7 @@ export default function CreateReminderSheet({ open, onOpenChange, location, onCr
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="sm:max-w-md overflow-y-auto">
+      <SheetContent className="sm:max-w-md overflow-y-auto" style={{ zIndex: 1100 }}>
         <SheetHeader>
           <SheetTitle className="font-heading flex items-center gap-2">
             <MapPin className="w-5 h-5 text-primary" />
@@ -46,15 +119,15 @@ export default function CreateReminderSheet({ open, onOpenChange, location, onCr
           </SheetTitle>
           <SheetDescription>
             {location
-              ? `Location: ${location.lat.toFixed(5)}, ${location.lng.toFixed(5)}`
-              : 'Tap on the map to select a location'}
+              ? `Pin: ${location.lat.toFixed(5)}, ${location.lng.toFixed(5)}`
+              : 'Move the crosshair on the map to set a location'}
           </SheetDescription>
         </SheetHeader>
 
         <div className="space-y-5 mt-6">
           <div className="space-y-2">
             <Label htmlFor="title">Title *</Label>
-            <Input id="title" placeholder="e.g. Pick up groceries" value={title} onChange={(e) => setTitle(e.target.value)} />
+            <Input id="title" placeholder="e.g. Pick up groceries" value={title} onChange={(e) => setTitle(e.target.value)} className="h-11" />
           </div>
 
           <div className="space-y-2">
@@ -63,8 +136,12 @@ export default function CreateReminderSheet({ open, onOpenChange, location, onCr
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="address">Location name</Label>
-            <Input id="address" placeholder="e.g. Whole Foods on 5th Ave" value={address} onChange={(e) => setAddress(e.target.value)} />
+            <Label>Address / Location name</Label>
+            <AddressSearch
+              value={address}
+              onChange={setAddress}
+              onSelectCoords={onLocationChange}
+            />
           </div>
 
           <div className="space-y-2">
@@ -90,19 +167,18 @@ export default function CreateReminderSheet({ open, onOpenChange, location, onCr
               type="time"
               value={scheduledTime}
               onChange={(e) => setScheduledTime(e.target.value)}
+              className="h-11"
             />
-            <p className="text-xs text-muted-foreground">
-              If set, reminder only triggers within that hour of day
-            </p>
+            <p className="text-xs text-muted-foreground">Reminder only triggers within that hour of day</p>
           </div>
 
           <div className="space-y-3">
             <Label>Proximity radius: {radius[0]}m</Label>
             <Slider value={radius} onValueChange={setRadius} min={50} max={1000} step={50} className="w-full" />
-            <p className="text-xs text-muted-foreground">You'll be reminded when you're within {radius[0]} meters</p>
+            <p className="text-xs text-muted-foreground">You'll be reminded when within {radius[0]} meters</p>
           </div>
 
-          <Button onClick={handleSave} disabled={!title.trim() || !location || saving} className="w-full">
+          <Button onClick={handleSave} disabled={!title.trim() || !location || saving} className="w-full h-11">
             <Save className="w-4 h-4 mr-2" />
             {saving ? 'Saving...' : 'Save Reminder'}
           </Button>
