@@ -37,6 +37,7 @@ export default function Login() {
       icon={LogIn}
       title="Welcome back"
       subtitle="Log in to your account"
+      backTo="/"
       footer={
         <>
           Don't have an account?{" "}

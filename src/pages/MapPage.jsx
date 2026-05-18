@@ -1,8 +1,8 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { List, LogIn, LogOut, MapPin, SlidersHorizontal } from 'lucide-react';
+import { LogIn, MapPin, SlidersHorizontal } from 'lucide-react';
 import { useAuth } from '@/lib/AuthContext';
 import { base44 } from '@/api/base44Client';
 import useLocalReminders from '@/hooks/useLocalReminders';
@@ -14,6 +14,8 @@ import EditReminderSheet from '@/components/map/EditReminderSheet';
 import ReminderListDrawer from '@/components/map/ReminderListDrawer';
 import ProximityToast from '@/components/map/ProximityToast';
 import TagFilterBar, { ALL_TAGS } from '@/components/map/TagFilterBar';
+import BottomNavBar from '@/components/map/BottomNavBar';
+import SettingsPanel from '@/components/map/SettingsPanel';
 
 export default function MapPage() {
   const { user } = useAuth();
@@ -28,9 +30,9 @@ export default function MapPage() {
   const deleteReminder = isGuest ? local.remove : cloud.remove;
   const updateReminder = isGuest ? local.update : cloud.update;
 
+  const [activeTab, setActiveTab] = useState('map');
   const [selectedLocation, setSelectedLocation] = useState(null);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [listOpen, setListOpen] = useState(false);
   const [editingReminder, setEditingReminder] = useState(null);
   const [editOpen, setEditOpen] = useState(false);
   const [notification, setNotification] = useState(null);
@@ -39,7 +41,6 @@ export default function MapPage() {
 
   const handleProximity = useCallback((reminder, distance) => {
     setNotification({ ...reminder, distance });
-    // Auto-dismiss after 8 seconds
     setTimeout(() => setNotification(null), 8000);
   }, []);
 
@@ -74,19 +75,32 @@ export default function MapPage() {
     );
   }, []);
 
-  // Reminders visible on map: those matching active tags (untagged always shown)
-  const visibleReminders = reminders.filter(r => !r.tag || activeTags.includes(r.tag));
-
   const handleLogout = () => {
     base44.auth.logout('/');
   };
 
+  const handleTabChange = (tab) => {
+    setActiveTab(tab);
+    if (tab === 'list') {
+      // handled via the list drawer open below
+    }
+  };
+
+  // Reminders visible on map: those matching active tags (untagged always shown)
+  const visibleReminders = reminders.filter(r => !r.tag || activeTags.includes(r.tag));
+
+  // Bottom nav height offset for map content
+  const bottomNavHeight = 'calc(56px + env(safe-area-inset-bottom))';
+
   return (
-    <div className="h-screen w-screen relative flex flex-col">
+    <div className="h-screen w-screen relative flex flex-col overflow-hidden">
       {/* Top bar */}
-      <div className="absolute top-0 left-0 right-0 z-[1000] p-3 flex items-center justify-between pointer-events-none">
+      <div
+        className="absolute left-0 right-0 z-[1000] p-3 flex items-center justify-between pointer-events-none"
+        style={{ top: 'env(safe-area-inset-top)' }}
+      >
         <div className="flex items-center gap-2 pointer-events-auto">
-          <div className="bg-card/90 backdrop-blur-md rounded-xl shadow-lg px-4 py-2.5 flex items-center gap-2 border border-border/50">
+          <div className="bg-card/90 backdrop-blur-md rounded-xl shadow-lg px-4 py-2.5 flex items-center gap-2 border border-border/50 min-h-[44px]">
             <MapPin className="w-5 h-5 text-primary" />
             <span className="font-heading font-bold text-sm">GeoPin</span>
             {isGuest && (
@@ -97,48 +111,34 @@ export default function MapPage() {
 
         <div className="flex items-center gap-2 pointer-events-auto">
           <Button
-            variant="secondary"
-            size="icon"
-            className="h-10 w-10 rounded-xl shadow-lg bg-card/90 backdrop-blur-md border border-border/50"
-            onClick={() => setListOpen(true)}
-          >
-            <List className="w-4 h-4" />
-          </Button>
-          <Button
             variant={filterOpen ? 'default' : 'secondary'}
             size="icon"
-            className="h-10 w-10 rounded-xl shadow-lg bg-card/90 backdrop-blur-md border border-border/50"
+            className="h-11 w-11 rounded-xl shadow-lg bg-card/90 backdrop-blur-md border border-border/50"
             onClick={() => setFilterOpen(o => !o)}
           >
             <SlidersHorizontal className="w-4 h-4" />
           </Button>
 
-          {isGuest ? (
+          {isGuest && (
             <Link to="/login">
               <Button
                 variant="secondary"
                 size="icon"
-                className="h-10 w-10 rounded-xl shadow-lg bg-card/90 backdrop-blur-md border border-border/50"
+                className="h-11 w-11 rounded-xl shadow-lg bg-card/90 backdrop-blur-md border border-border/50"
               >
                 <LogIn className="w-4 h-4" />
               </Button>
             </Link>
-          ) : (
-            <Button
-              variant="secondary"
-              size="icon"
-              className="h-10 w-10 rounded-xl shadow-lg bg-card/90 backdrop-blur-md border border-border/50"
-              onClick={handleLogout}
-            >
-              <LogOut className="w-4 h-4" />
-            </Button>
           )}
         </div>
       </div>
 
       {/* Filter bar */}
-      {filterOpen && (
-        <div className="absolute top-16 left-3 right-3 z-[1000] pointer-events-auto">
+      {filterOpen && activeTab === 'map' && (
+        <div
+          className="absolute left-3 right-3 z-[1000] pointer-events-auto"
+          style={{ top: 'calc(env(safe-area-inset-top) + 64px)' }}
+        >
           <div className="bg-card/95 backdrop-blur-md rounded-xl shadow-lg px-4 py-3 border border-border/50">
             <p className="text-xs font-medium text-muted-foreground mb-2">Filter by category</p>
             <TagFilterBar activeTags={activeTags} onToggle={toggleTag} />
@@ -146,27 +146,67 @@ export default function MapPage() {
         </div>
       )}
 
-      {/* Instruction hint */}
-      {reminders.length === 0 && !isLoading && !filterOpen && (
-        <div className="absolute bottom-24 left-1/2 -translate-x-1/2 z-[1000] pointer-events-none">
-          <div className="bg-card/90 backdrop-blur-md rounded-xl shadow-lg px-5 py-3 border border-border/50 text-center">
-            <p className="text-sm font-medium text-foreground">Tap anywhere on the map</p>
-            <p className="text-xs text-muted-foreground mt-0.5">to drop a reminder pin</p>
+      {/* Map view */}
+      {activeTab === 'map' && (
+        <>
+          {reminders.length === 0 && !isLoading && !filterOpen && (
+            <div
+              className="absolute left-1/2 -translate-x-1/2 z-[1000] pointer-events-none"
+              style={{ bottom: `calc(${bottomNavHeight} + 16px)` }}
+            >
+              <div className="bg-card/90 backdrop-blur-md rounded-xl shadow-lg px-5 py-3 border border-border/50 text-center">
+                <p className="text-sm font-medium text-foreground">Tap anywhere on the map</p>
+                <p className="text-xs text-muted-foreground mt-0.5">to drop a reminder pin</p>
+              </div>
+            </div>
+          )}
+
+          <div className="absolute inset-0" style={{ paddingBottom: bottomNavHeight }}>
+            <ReminderMap
+              reminders={visibleReminders}
+              onMapClick={handleMapClick}
+              onDelete={handleDelete}
+              onEdit={handleEdit}
+              userPosition={userPosition}
+              selectedLocation={selectedLocation}
+            />
           </div>
+        </>
+      )}
+
+      {/* List tab — opens the drawer */}
+      {activeTab === 'list' && (
+        <div
+          className="absolute inset-x-0 z-[500] bg-background overflow-y-auto"
+          style={{
+            top: 'calc(env(safe-area-inset-top) + 64px)',
+            bottom: bottomNavHeight,
+          }}
+        >
+          <ReminderListDrawer
+            inline
+            reminders={reminders}
+            onDelete={handleDelete}
+            onEdit={handleEdit}
+          />
         </div>
       )}
 
-      {/* Map */}
-      <div className="flex-1">
-        <ReminderMap
-          reminders={visibleReminders}
-          onMapClick={handleMapClick}
-          onDelete={handleDelete}
-          onEdit={handleEdit}
-          userPosition={userPosition}
-          selectedLocation={selectedLocation}
-        />
-      </div>
+      {/* Settings tab */}
+      {activeTab === 'settings' && (
+        <div
+          className="absolute inset-x-0 z-[500] bg-background overflow-y-auto"
+          style={{
+            top: 'calc(env(safe-area-inset-top) + 64px)',
+            bottom: bottomNavHeight,
+          }}
+        >
+          <SettingsPanel user={user} onLogout={handleLogout} />
+        </div>
+      )}
+
+      {/* Bottom Navigation */}
+      <BottomNavBar activeTab={activeTab} onTabChange={handleTabChange} />
 
       {/* Sheets */}
       <CreateReminderSheet
@@ -177,14 +217,6 @@ export default function MapPage() {
         }}
         location={selectedLocation}
         onCreate={handleCreate}
-      />
-
-      <ReminderListDrawer
-        open={listOpen}
-        onOpenChange={setListOpen}
-        reminders={reminders}
-        onDelete={handleDelete}
-        onEdit={handleEdit}
       />
 
       <EditReminderSheet
