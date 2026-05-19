@@ -9,7 +9,6 @@ import { formatDistanceToNow } from 'date-fns';
 function ReminderItem({ r, onEdit, onDelete, onArchive, onRevive, onZoomTo, isArchived }) {
   return (
     <motion.div
-      layout
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, x: -40 }}
@@ -179,25 +178,22 @@ export default function ReminderListDrawer({ reminders, onDelete, onEdit, onArch
         </div>
       )}
 
-      {/* List — only render when non-empty to avoid AnimatePresence gap */}
-      {list.length > 0 && (
-        <div className="space-y-3">
-          <AnimatePresence mode="popLayout" initial={false}>
-            {list.map((r) => (
-              <ReminderItem
-                key={r.id}
-                r={r}
-                onEdit={onEdit}
-                onDelete={onDelete}
-                onArchive={onArchive}
-                onRevive={onRevive}
-                onZoomTo={onZoomTo}
-                isArchived={tab === 'archived'}
-              />
-            ))}
-          </AnimatePresence>
-        </div>
-      )}
+      <div className="space-y-3">
+        <AnimatePresence initial={false}>
+          {list.map((r) => (
+            <ReminderItem
+              key={r.id}
+              r={r}
+              onEdit={onEdit}
+              onDelete={onDelete}
+              onArchive={onArchive}
+              onRevive={onRevive}
+              onZoomTo={onZoomTo}
+              isArchived={tab === 'archived'}
+            />
+          ))}
+        </AnimatePresence>
+      </div>
     </div>
   );
 }

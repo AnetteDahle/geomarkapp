@@ -85,12 +85,9 @@ export default function MapPage() {
     setActiveTab(tab);
   }, []);
 
-  const handleMapClick = useCallback((latlng) => {
-    if (!placingMode) {
-      setSelectedLocation(latlng);
-      setSheetOpen(true);
-    }
-  }, [placingMode]);
+  const handleMapClick = useCallback((_latlng) => {
+    // Map clicks no longer open the create sheet — use the + button
+  }, []);
 
   const handleAddButton = useCallback(() => {
     setPlacingMode(true);
@@ -149,8 +146,8 @@ export default function MapPage() {
             style={{ bottom: 'calc(56px + env(safe-area-inset-bottom) + 16px)' }}
           >
             <div className="bg-card/90 backdrop-blur-md rounded-xl shadow-lg px-5 py-3 border border-border/50 text-center">
-              <p className="text-sm font-medium text-foreground">Tap anywhere on the map</p>
-              <p className="text-xs text-muted-foreground mt-0.5">or press + to drop a reminder pin</p>
+              <p className="text-sm font-medium text-foreground">No reminders yet</p>
+              <p className="text-xs text-muted-foreground mt-0.5">Press + to drop a reminder pin</p>
             </div>
           </div>
         )}
