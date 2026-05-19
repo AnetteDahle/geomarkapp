@@ -62,5 +62,10 @@ export default function useLocalReminders() {
     update(id, { archived: false, archived_date: null, is_active: true });
   }, [update]);
 
-  return { reminders, isLoading, create, remove, update, archive, revive };
+  const deleteAll = useCallback(() => {
+    setReminders([]);
+    saveToStorage([]);
+  }, []);
+
+  return { reminders, isLoading, create, remove, update, archive, revive, deleteAll };
 }

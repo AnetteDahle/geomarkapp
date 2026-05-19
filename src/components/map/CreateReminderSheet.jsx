@@ -81,7 +81,7 @@ function AddressSearch({ value, onChange, onSelectCoords }) {
   );
 }
 
-export default function CreateReminderSheet({ open, onOpenChange, location, onCreate, onLocationChange }) {
+export default function CreateReminderSheet({ open, onOpenChange, location, onCreate, onLocationChange, placingMode }) {
   const [title, setTitle] = useState('');
   const [note, setNote] = useState('');
   const [address, setAddress] = useState('');
@@ -110,8 +110,12 @@ export default function CreateReminderSheet({ open, onOpenChange, location, onCr
   };
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="sm:max-w-md overflow-y-auto" style={{ zIndex: 1100 }}>
+    <Sheet open={open} onOpenChange={onOpenChange} modal={!placingMode}>
+      <SheetContent
+        className="sm:max-w-md overflow-y-auto"
+        style={{ zIndex: 1200 }}
+        onInteractOutside={placingMode ? (e) => e.preventDefault() : undefined}
+      >
         <SheetHeader>
           <SheetTitle className="font-heading flex items-center gap-2">
             <MapPin className="w-5 h-5 text-primary" />

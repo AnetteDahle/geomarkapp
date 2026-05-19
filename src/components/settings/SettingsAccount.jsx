@@ -31,7 +31,7 @@ function SessionIcon({ device }) {
   return device === 'Mobile' ? <Smartphone className="w-4 h-4" /> : <Monitor className="w-4 h-4" />;
 }
 
-export default function SettingsAccount({ user, onLogout }) {
+export default function SettingsAccount({ user, onLogout, onDeleteAllData }) {
   const [deleting, setDeleting] = useState(false);
   const [name, setName] = useState(user?.full_name || '');
   const [saving, setSaving] = useState(false);
@@ -134,6 +134,34 @@ export default function SettingsAccount({ user, onLogout }) {
 
       <div className="border-t border-border pt-4 space-y-3">
         <h3 className="text-sm font-medium text-destructive uppercase tracking-wide">Danger zone</h3>
+
+        {/* Delete all data */}
+        {onDeleteAllData && (
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="outline" className="w-full h-11 border-destructive/30 text-destructive hover:bg-destructive/5">
+                <Trash2 className="w-4 h-4 mr-2" />
+                Delete all reminder data
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete all reminder data?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This permanently deletes all your pins and reminders. Your account is kept. This cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel className="h-11">Cancel</AlertDialogCancel>
+                <AlertDialogAction className="h-11 bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={onDeleteAllData}>
+                  Delete all data
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        )}
+
+        {/* Delete account */}
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button variant="destructive" className="w-full h-11" disabled={deleting}>

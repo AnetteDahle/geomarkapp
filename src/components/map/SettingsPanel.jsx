@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { User, Image, Palette, Zap, Info, LogIn } from 'lucide-react';
+import { User, Image, Palette, Zap, Info, LogIn, Globe, AlertTriangle, CreditCard } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -8,21 +8,27 @@ import SettingsProfile from '@/components/settings/SettingsProfile';
 import SettingsTheme from '@/components/settings/SettingsTheme';
 import SettingsPowerSaving from '@/components/settings/SettingsPowerSaving';
 import SettingsAbout from '@/components/settings/SettingsAbout';
+import SettingsBilling from '@/components/settings/SettingsBilling';
+import SettingsReportError from '@/components/settings/SettingsReportError';
+import SettingsLanguage from '@/components/settings/SettingsLanguage';
 
 const NAV_ITEMS = [
   { id: 'account', label: 'Account', icon: User },
   { id: 'profile', label: 'Profile', icon: Image },
+  { id: 'billing', label: 'Billing', icon: CreditCard },
   { id: 'theme', label: 'Theme', icon: Palette },
-  { id: 'power', label: 'Power Saving', icon: Zap },
+  { id: 'power', label: 'Power', icon: Zap },
+  { id: 'language', label: 'Language', icon: Globe },
+  { id: 'report', label: 'Report', icon: AlertTriangle },
   { id: 'about', label: 'About', icon: Info },
 ];
 
-export default function SettingsPanel({ user, onLogout, powerSaving, onTogglePowerSaving }) {
+export default function SettingsPanel({ user, onLogout, powerSaving, onTogglePowerSaving, onDeleteAllData }) {
   const [section, setSection] = useState('account');
 
   if (!user) {
     return (
-      <div className="flex flex-col items-center justify-center h-full gap-6 px-6 pb-16 pt-8">
+      <div className="flex flex-col items-center justify-center gap-5 px-6 pb-16 pt-8">
         <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center">
           <User className="w-8 h-8 text-primary" />
         </div>
@@ -41,20 +47,28 @@ export default function SettingsPanel({ user, onLogout, powerSaving, onTogglePow
         <Link to="/register" className="w-full max-w-xs">
           <Button variant="outline" className="w-full h-12 font-medium">Create account</Button>
         </Link>
-        {/* Still show theme & power for guests */}
         <div className="w-full max-w-xs space-y-2 border-t border-border pt-4">
-          <Button variant="ghost" className="w-full h-11 justify-start" onClick={() => setSection(section === 'theme' ? '' : 'theme')}>
-            <Palette className="w-4 h-4 mr-2" /> Theme
-          </Button>
-          <Button variant="ghost" className="w-full h-11 justify-start" onClick={() => setSection(section === 'power' ? '' : 'power')}>
-            <Zap className="w-4 h-4 mr-2" /> Power Saving
-          </Button>
-          <Button variant="ghost" className="w-full h-11 justify-start" onClick={() => setSection(section === 'about' ? '' : 'about')}>
-            <Info className="w-4 h-4 mr-2" /> About
-          </Button>
+          {[
+            { id: 'theme', label: 'Theme', icon: Palette },
+            { id: 'power', label: 'Power Saving', icon: Zap },
+            { id: 'language', label: 'Language', icon: Globe },
+            { id: 'report', label: 'Report an Error', icon: AlertTriangle },
+            { id: 'about', label: 'About', icon: Info },
+          ].map(({ id, label, icon: Icon }) => (
+            <Button
+              key={id}
+              variant="ghost"
+              className="w-full h-11 justify-start"
+              onClick={() => setSection(section === id ? '' : id)}
+            >
+              <Icon className="w-4 h-4 mr-2" /> {label}
+            </Button>
+          ))}
         </div>
         {section === 'theme' && <div className="w-full max-w-xs"><SettingsTheme /></div>}
         {section === 'power' && <div className="w-full max-w-xs"><SettingsPowerSaving enabled={powerSaving} onToggle={onTogglePowerSaving} /></div>}
+        {section === 'language' && <div className="w-full max-w-xs"><SettingsLanguage /></div>}
+        {section === 'report' && <div className="w-full max-w-xs"><SettingsReportError user={null} /></div>}
         {section === 'about' && <div className="w-full max-w-xs"><SettingsAbout /></div>}
       </div>
     );
@@ -62,10 +76,13 @@ export default function SettingsPanel({ user, onLogout, powerSaving, onTogglePow
 
   const renderSection = () => {
     switch (section) {
-      case 'account': return <SettingsAccount user={user} onLogout={onLogout} />;
+      case 'account': return <SettingsAccount user={user} onLogout={onLogout} onDeleteAllData={onDeleteAllData} />;
       case 'profile': return <SettingsProfile user={user} />;
+      case 'billing': return <SettingsBilling user={user} />;
       case 'theme': return <SettingsTheme />;
       case 'power': return <SettingsPowerSaving enabled={powerSaving} onToggle={onTogglePowerSaving} />;
+      case 'language': return <SettingsLanguage />;
+      case 'report': return <SettingsReportError user={user} />;
       case 'about': return <SettingsAbout />;
       default: return null;
     }
@@ -74,7 +91,7 @@ export default function SettingsPanel({ user, onLogout, powerSaving, onTogglePow
   return (
     <div className="flex h-full">
       {/* Sidebar */}
-      <div className="w-20 sm:w-48 border-r border-border bg-muted/20 flex flex-col py-4 gap-1 shrink-0">
+      <div className="w-20 sm:w-48 border-r border-border bg-muted/20 flex flex-col py-4 gap-0.5 shrink-0 overflow-y-auto">
         {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
           <button
             key={id}

@@ -1,22 +1,27 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Trash2, MapPin, Navigation, Pencil, Clock, Archive, RotateCcw } from 'lucide-react';
+import { Trash2, MapPin, Navigation, Pencil, Clock, Archive, RotateCcw, RefreshCw } from 'lucide-react';
 import { getTagColor } from './TagFilterBar';
 import { motion, AnimatePresence } from 'framer-motion';
 import { formatDistanceToNow } from 'date-fns';
 
-function ReminderItem({ r, onEdit, onDelete, onArchive, onRevive, isArchived }) {
+function ReminderItem({ r, onEdit, onDelete, onArchive, onRevive, onZoomTo, isArchived }) {
   return (
     <motion.div
-      key={r.id}
-      initial={{ opacity: 0, y: 10 }}
+      layout
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, x: -50 }}
+      exit={{ opacity: 0, x: -40 }}
+      transition={{ duration: 0.18 }}
       className={`bg-card border border-border rounded-lg p-4 hover:shadow-sm transition-shadow ${isArchived ? 'opacity-60' : ''}`}
     >
       <div className="flex items-start justify-between gap-3">
-        <div className="flex-1 min-w-0">
+        {/* Clickable area — zooms to location */}
+        <button
+          className="flex-1 min-w-0 text-left"
+          onClick={() => onZoomTo && onZoomTo(r)}
+        >
           <div className="flex items-center gap-2">
             <div className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: r.color || 'hsl(174,62%,40%)' }} />
             <h3 className="font-medium text-sm truncate">{r.title}</h3>
@@ -45,7 +50,8 @@ function ReminderItem({ r, onEdit, onDelete, onArchive, onRevive, isArchived }) 
               </span>
             )}
           </div>
-        </div>
+        </button>
+
         <div className="flex gap-0.5 shrink-0">
           {isArchived ? (
             <Button variant="ghost" size="icon" className="h-11 w-11 text-muted-foreground hover:text-primary" onClick={() => onRevive(r.id)} title="Revive">
@@ -70,14 +76,72 @@ function ReminderItem({ r, onEdit, onDelete, onArchive, onRevive, isArchived }) 
   );
 }
 
-export default function ReminderListDrawer({ reminders, onDelete, onEdit, onArchive, onRevive }) {
+// Pull-to-refresh using touch events
+function usePullToRefresh(onRefresh) {
+  const startY = useRef(null);
+  const [pulling, setPulling] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const containerRef = useRef(null);
+  const THRESHOLD = 64;
+
+  const onTouchStart = (e) => {
+    const el = containerRef.current;
+    if (el && el.scrollTop === 0) startY.current = e.touches[0].clientY;
+  };
+  const onTouchMove = (e) => {
+    if (startY.current === null) return;
+    const dy = e.touches[0].clientY - startY.current;
+    if (dy > 10) setPulling(true);
+  };
+  const onTouchEnd = async (e) => {
+    if (startY.current === null) return;
+    const dy = (e.changedTouches[0]?.clientY || 0) - startY.current;
+    startY.current = null;
+    setPulling(false);
+    if (dy >= THRESHOLD) {
+      setRefreshing(true);
+      await onRefresh();
+      setRefreshing(false);
+    }
+  };
+
+  return { containerRef, pulling, refreshing, onTouchStart, onTouchMove, onTouchEnd };
+}
+
+export default function ReminderListDrawer({ reminders, onDelete, onEdit, onArchive, onRevive, onRefresh, onZoomTo }) {
   const [tab, setTab] = useState('active');
 
   const active = reminders.filter(r => !r.archived);
   const archived = reminders.filter(r => r.archived);
 
+  const { containerRef, pulling, refreshing, onTouchStart, onTouchMove, onTouchEnd } = usePullToRefresh(
+    onRefresh || (() => Promise.resolve())
+  );
+
+  const list = tab === 'active' ? active : archived;
+
   return (
-    <div className="px-4 pt-4 pb-4">
+    <div
+      ref={containerRef}
+      className="px-4 pt-4 pb-4 h-full overflow-y-auto"
+      onTouchStart={onTouchStart}
+      onTouchMove={onTouchMove}
+      onTouchEnd={onTouchEnd}
+    >
+      {/* Pull-to-refresh indicator */}
+      <AnimatePresence>
+        {(pulling || refreshing) && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 40, opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="flex items-center justify-center overflow-hidden mb-2"
+          >
+            <RefreshCw className={`w-5 h-5 text-primary ${refreshing ? 'animate-spin' : ''}`} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Header */}
       <div className="flex items-center gap-2 mb-3">
         <Navigation className="w-5 h-5 text-primary" />
@@ -100,35 +164,40 @@ export default function ReminderListDrawer({ reminders, onDelete, onEdit, onArch
         </button>
       </div>
 
-      {/* List */}
-      <div className="space-y-3">
-        {tab === 'active' && active.length === 0 && (
-          <div className="text-center py-12 text-muted-foreground">
-            <MapPin className="w-10 h-10 mx-auto mb-3 opacity-30" />
-            <p className="text-sm">No active reminders</p>
-            <p className="text-xs mt-1">Tap the map to drop a pin</p>
-          </div>
-        )}
-        {tab === 'archived' && archived.length === 0 && (
-          <div className="text-center py-12 text-muted-foreground">
-            <Archive className="w-10 h-10 mx-auto mb-3 opacity-30" />
-            <p className="text-sm">No archived reminders</p>
-          </div>
-        )}
-        <AnimatePresence>
-          {(tab === 'active' ? active : archived).map((r) => (
-            <ReminderItem
-              key={r.id}
-              r={r}
-              onEdit={onEdit}
-              onDelete={onDelete}
-              onArchive={onArchive}
-              onRevive={onRevive}
-              isArchived={tab === 'archived'}
-            />
-          ))}
-        </AnimatePresence>
-      </div>
+      {/* Empty states rendered outside AnimatePresence to avoid layout jump */}
+      {tab === 'active' && active.length === 0 && (
+        <div className="text-center py-12 text-muted-foreground">
+          <MapPin className="w-10 h-10 mx-auto mb-3 opacity-30" />
+          <p className="text-sm">No active reminders</p>
+          <p className="text-xs mt-1">Tap the map to drop a pin</p>
+        </div>
+      )}
+      {tab === 'archived' && archived.length === 0 && (
+        <div className="text-center py-12 text-muted-foreground">
+          <Archive className="w-10 h-10 mx-auto mb-3 opacity-30" />
+          <p className="text-sm">No archived reminders</p>
+        </div>
+      )}
+
+      {/* List — only render when non-empty to avoid AnimatePresence gap */}
+      {list.length > 0 && (
+        <div className="space-y-3">
+          <AnimatePresence mode="popLayout" initial={false}>
+            {list.map((r) => (
+              <ReminderItem
+                key={r.id}
+                r={r}
+                onEdit={onEdit}
+                onDelete={onDelete}
+                onArchive={onArchive}
+                onRevive={onRevive}
+                onZoomTo={onZoomTo}
+                isArchived={tab === 'archived'}
+              />
+            ))}
+          </AnimatePresence>
+        </div>
+      )}
     </div>
   );
 }

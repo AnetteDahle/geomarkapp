@@ -23,7 +23,6 @@ const userIcon = new L.Icon({
   iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34], shadowSize: [41, 41],
 });
 
-// Reports map center on every move when in placing mode
 function MapCenterTracker({ onCenterChange, active }) {
   const map = useMapEvents({
     move() { if (active) onCenterChange(map.getCenter()); },
@@ -51,10 +50,37 @@ function FlyToUser({ userPosition }) {
   return null;
 }
 
+// Imperatively fly to a location when flyTo prop changes
+function FlyToLocation({ flyTo }) {
+  const map = useMap();
+  const prevRef = useRef(null);
+  useEffect(() => {
+    if (flyTo && flyTo !== prevRef.current) {
+      prevRef.current = flyTo;
+      map.flyTo([flyTo.lat, flyTo.lng], flyTo.zoom || 16, { duration: 1.2 });
+    }
+  }, [flyTo, map]);
+  return null;
+}
+
+// Pan back to user
+function PanToUser({ trigger, userPosition }) {
+  const map = useMap();
+  const prevTrigger = useRef(null);
+  useEffect(() => {
+    if (trigger && trigger !== prevTrigger.current && userPosition) {
+      prevTrigger.current = trigger;
+      map.flyTo([userPosition.lat, userPosition.lng], 16, { duration: 1.2 });
+    }
+  }, [trigger, userPosition, map]);
+  return null;
+}
+
 export default function ReminderMap({
   reminders, onMapClick, onDelete, onEdit,
   userPosition, selectedLocation,
   placingMode = false, onCenterChange,
+  flyTo, panToUserTrigger,
 }) {
   const defaultCenter = [51.505, -0.09];
   const center = userPosition ? [userPosition.lat, userPosition.lng] : defaultCenter;
@@ -66,9 +92,12 @@ export default function ReminderMap({
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
+        {/* Only handle map clicks when NOT in placing mode */}
         <MapClickHandler onMapClick={onMapClick} active={!placingMode} />
         <MapCenterTracker onCenterChange={onCenterChange} active={placingMode} />
         <FlyToUser userPosition={userPosition} />
+        <FlyToLocation flyTo={flyTo} />
+        <PanToUser trigger={panToUserTrigger} userPosition={userPosition} />
 
         {userPosition && (
           <Marker position={[userPosition.lat, userPosition.lng]} icon={userIcon}>
@@ -109,16 +138,13 @@ export default function ReminderMap({
         ))}
       </MapContainer>
 
-      {/* Crosshair for placing mode */}
+      {/* Crosshair overlay — pointer-events-none so map stays draggable */}
       {placingMode && (
         <div className="absolute inset-0 pointer-events-none z-[500] flex items-center justify-center">
           <div className="relative flex items-center justify-center">
-            {/* Pulsing ring */}
             <div className="absolute w-10 h-10 rounded-full border-2 border-primary animate-ping opacity-40" />
-            {/* Crosshair lines */}
             <div className="absolute w-8 h-px bg-primary" />
             <div className="absolute w-px h-8 bg-primary" />
-            {/* Center dot */}
             <div className="w-3 h-3 rounded-full bg-primary border-2 border-white shadow-lg" />
           </div>
         </div>
