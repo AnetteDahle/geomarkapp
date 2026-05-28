@@ -13,18 +13,18 @@ export default function TransferLocalPinsDialog({ localPins, onTransfer, onDismi
   };
 
   return (
-    <div className="fixed inset-0 z-[2000] flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm px-4 pb-4 sm:pb-0">
+    <div className="fixed inset-0 z-[2000] flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm px-4 pb-4 sm:pb-0 hidden">
       <motion.div
         initial={{ opacity: 0, y: 40 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 40 }}
         transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-        className="bg-card rounded-2xl shadow-2xl w-full max-w-sm p-6 relative"
-      >
+        className="bg-card rounded-2xl shadow-2xl w-full max-w-sm p-6 relative">
+        
         <button
           onClick={onDismiss}
-          className="absolute top-4 right-4 text-muted-foreground hover:text-foreground"
-        >
+          className="absolute top-4 right-4 text-muted-foreground hover:text-foreground">
+          
           <X className="w-5 h-5" />
         </button>
 
@@ -45,8 +45,8 @@ export default function TransferLocalPinsDialog({ localPins, onTransfer, onDismi
           <Button
             className="w-full h-11 mb-3"
             onClick={handleTransfer}
-            disabled={loading}
-          >
+            disabled={loading}>
+            
             <CloudUpload className="w-4 h-4 mr-2" />
             {loading ? 'Transferring…' : 'Yes, transfer to my account'}
           </Button>
@@ -55,8 +55,8 @@ export default function TransferLocalPinsDialog({ localPins, onTransfer, onDismi
             variant="outline"
             className="w-full h-11"
             onClick={onDismiss}
-            disabled={loading}
-          >
+            disabled={loading}>
+            
             <X className="w-4 h-4 mr-2" />
             Keep them local only
           </Button>
@@ -67,6 +67,6 @@ export default function TransferLocalPinsDialog({ localPins, onTransfer, onDismi
           </p>
         </div>
       </motion.div>
-    </div>
-  );
+    </div>);
+
 }
