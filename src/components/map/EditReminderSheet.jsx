@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { Pencil, Save } from 'lucide-react';
 import { ALL_TAGS, getTagColor } from './TagFilterBar';
+import SubItemsEditor from './SubItemsEditor';
 
 export default function EditReminderSheet({ open, onOpenChange, reminder, onSave }) {
   const [title, setTitle] = useState('');
@@ -15,6 +16,7 @@ export default function EditReminderSheet({ open, onOpenChange, reminder, onSave
   const [radius, setRadius] = useState([200]);
   const [tag, setTag] = useState('');
   const [scheduledTime, setScheduledTime] = useState('');
+  const [subItems, setSubItems] = useState([]);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -25,6 +27,7 @@ export default function EditReminderSheet({ open, onOpenChange, reminder, onSave
       setRadius([reminder.radius_meters || 200]);
       setTag(reminder.tag || '');
       setScheduledTime(reminder.scheduled_time || '');
+      setSubItems(reminder.sub_items || []);
     }
   }, [reminder]);
 
@@ -38,6 +41,7 @@ export default function EditReminderSheet({ open, onOpenChange, reminder, onSave
       radius_meters: radius[0],
       tag: tag || undefined,
       scheduled_time: scheduledTime || undefined,
+      sub_items: subItems.length > 0 ? subItems : undefined,
     });
     setSaving(false);
     onOpenChange(false);
@@ -99,6 +103,11 @@ export default function EditReminderSheet({ open, onOpenChange, reminder, onSave
             <p className="text-xs text-muted-foreground">
               If set, reminder only triggers within that hour of day
             </p>
+          </div>
+
+          <div className="space-y-2">
+            <Label>Checklist items</Label>
+            <SubItemsEditor items={subItems} onChange={setSubItems} />
           </div>
 
           <div className="space-y-3">

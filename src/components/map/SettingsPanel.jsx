@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { User, Image, Palette, Zap, Info, LogIn, Globe, AlertTriangle, CreditCard } from 'lucide-react';
+import { User, Image, Palette, Zap, Info, LogIn, Globe, AlertTriangle, CreditCard, Users, HardDrive, BookOpen } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -11,11 +11,15 @@ import SettingsAbout from '@/components/settings/SettingsAbout';
 import SettingsBilling from '@/components/settings/SettingsBilling';
 import SettingsReportError from '@/components/settings/SettingsReportError';
 import SettingsLanguage from '@/components/settings/SettingsLanguage';
+import SettingsDataSync from '@/components/settings/SettingsDataSync';
+import FriendsPanel from '@/components/sharing/FriendsPanel';
 
 const NAV_ITEMS = [
   { id: 'account', label: 'Account', icon: User },
   { id: 'profile', label: 'Profile', icon: Image },
   { id: 'billing', label: 'Billing', icon: CreditCard },
+  { id: 'friends', label: 'Friends', icon: Users },
+  { id: 'datasync', label: 'Local data', icon: HardDrive },
   { id: 'theme', label: 'Theme', icon: Palette },
   { id: 'power', label: 'Power', icon: Zap },
   { id: 'language', label: 'Language', icon: Globe },
@@ -23,7 +27,7 @@ const NAV_ITEMS = [
   { id: 'about', label: 'About', icon: Info },
 ];
 
-export default function SettingsPanel({ user, onLogout, powerSaving, onTogglePowerSaving, onDeleteAllData }) {
+export default function SettingsPanel({ user, onLogout, powerSaving, onTogglePowerSaving, onDeleteAllData, reminders, onShowOnboarding }) {
   const [section, setSection] = useState('account');
 
   if (!user) {
@@ -49,6 +53,7 @@ export default function SettingsPanel({ user, onLogout, powerSaving, onTogglePow
         </Link>
         <div className="w-full max-w-xs space-y-2 border-t border-border pt-4">
           {[
+            { id: 'datasync', label: 'Local data', icon: HardDrive },
             { id: 'theme', label: 'Theme', icon: Palette },
             { id: 'power', label: 'Power Saving', icon: Zap },
             { id: 'language', label: 'Language', icon: Globe },
@@ -65,11 +70,17 @@ export default function SettingsPanel({ user, onLogout, powerSaving, onTogglePow
             </Button>
           ))}
         </div>
+        {section === 'datasync' && <div className="w-full max-w-xs"><SettingsDataSync reminders={[]} isGuest /></div>}
         {section === 'theme' && <div className="w-full max-w-xs"><SettingsTheme /></div>}
         {section === 'power' && <div className="w-full max-w-xs"><SettingsPowerSaving enabled={powerSaving} onToggle={onTogglePowerSaving} /></div>}
         {section === 'language' && <div className="w-full max-w-xs"><SettingsLanguage /></div>}
         {section === 'report' && <div className="w-full max-w-xs"><SettingsReportError user={null} /></div>}
-        {section === 'about' && <div className="w-full max-w-xs"><SettingsAbout /></div>}
+        {section === 'about' && <div className="w-full max-w-xs"><SettingsAbout onShowOnboarding={onShowOnboarding} /></div>}
+        {onShowOnboarding && (
+          <Button variant="ghost" className="w-full max-w-xs h-11 justify-start" onClick={onShowOnboarding}>
+            <BookOpen className="w-4 h-4 mr-2" /> How it works
+          </Button>
+        )}
       </div>
     );
   }
@@ -79,11 +90,13 @@ export default function SettingsPanel({ user, onLogout, powerSaving, onTogglePow
       case 'account': return <SettingsAccount user={user} onLogout={onLogout} onDeleteAllData={onDeleteAllData} />;
       case 'profile': return <SettingsProfile user={user} />;
       case 'billing': return <SettingsBilling user={user} />;
+      case 'friends': return <FriendsPanel user={user} />;
+      case 'datasync': return <SettingsDataSync reminders={reminders} isGuest={!user} />;
       case 'theme': return <SettingsTheme />;
       case 'power': return <SettingsPowerSaving enabled={powerSaving} onToggle={onTogglePowerSaving} />;
       case 'language': return <SettingsLanguage />;
       case 'report': return <SettingsReportError user={user} />;
-      case 'about': return <SettingsAbout />;
+      case 'about': return <SettingsAbout onShowOnboarding={onShowOnboarding} />;
       default: return null;
     }
   };

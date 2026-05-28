@@ -1,0 +1,36 @@
+{
+  "name": "Friend",
+  "type": "object",
+  "properties": {
+    "owner_id": {
+      "type": "string",
+      "description": "User ID who owns this friend relationship"
+    },
+    "friend_email": {
+      "type": "string",
+      "description": "Email of the friend"
+    },
+    "friend_user_id": {
+      "type": "string",
+      "description": "User ID of the friend (once they accept)"
+    },
+    "friend_name": {
+      "type": "string",
+      "description": "Display name of the friend"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "accepted",
+        "declined"
+      ],
+      "default": "pending",
+      "description": "Status of the friend request"
+    }
+  },
+  "required": [
+    "owner_id",
+    "friend_email"
+  ]
+}

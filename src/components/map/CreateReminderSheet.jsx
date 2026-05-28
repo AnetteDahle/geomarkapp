@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { MapPin, Save, Search, X } from 'lucide-react';
 import { ALL_TAGS, getTagColor } from './TagFilterBar';
+import SubItemsEditor from './SubItemsEditor';
 
 function AddressSearch({ value, onChange, onSelectCoords }) {
   const [query, setQuery] = useState(value || '');
@@ -88,6 +89,7 @@ export default function CreateReminderSheet({ open, onOpenChange, location, onCr
   const [radius, setRadius] = useState([200]);
   const [tag, setTag] = useState('');
   const [scheduledTime, setScheduledTime] = useState('');
+  const [subItems, setSubItems] = useState([]);
   const [saving, setSaving] = useState(false);
 
   const handleSave = async () => {
@@ -103,9 +105,10 @@ export default function CreateReminderSheet({ open, onOpenChange, location, onCr
       is_active: true,
       tag: tag || undefined,
       scheduled_time: scheduledTime || undefined,
+      sub_items: subItems.length > 0 ? subItems : undefined,
     });
     setSaving(false);
-    setTitle(''); setNote(''); setAddress(''); setRadius([200]); setTag(''); setScheduledTime('');
+    setTitle(''); setNote(''); setAddress(''); setRadius([200]); setTag(''); setScheduledTime(''); setSubItems([]);
     onOpenChange(false);
   };
 
@@ -174,6 +177,11 @@ export default function CreateReminderSheet({ open, onOpenChange, location, onCr
               className="h-11"
             />
             <p className="text-xs text-muted-foreground">Reminder only triggers within that hour of day</p>
+          </div>
+
+          <div className="space-y-2">
+            <Label>Checklist items</Label>
+            <SubItemsEditor items={subItems} onChange={setSubItems} />
           </div>
 
           <div className="space-y-3">

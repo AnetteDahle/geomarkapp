@@ -1,12 +1,12 @@
 import React, { useState, useRef } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Trash2, MapPin, Navigation, Pencil, Clock, Archive, RotateCcw, RefreshCw } from 'lucide-react';
+import { Trash2, MapPin, Navigation, Pencil, Clock, Archive, RotateCcw, RefreshCw, Share2, CheckSquare } from 'lucide-react';
 import { getTagColor } from './TagFilterBar';
 import { motion, AnimatePresence } from 'framer-motion';
 import { formatDistanceToNow } from 'date-fns';
 
-function ReminderItem({ r, onEdit, onDelete, onArchive, onRevive, onZoomTo, isArchived }) {
+function ReminderItem({ r, onEdit, onDelete, onArchive, onRevive, onZoomTo, onShare, isArchived }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
@@ -43,6 +43,12 @@ function ReminderItem({ r, onEdit, onDelete, onArchive, onRevive, onZoomTo, isAr
                 <Clock className="w-3 h-3" /> {r.scheduled_time}
               </span>
             )}
+            {r.sub_items?.length > 0 && (
+              <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                <CheckSquare className="w-3 h-3" />
+                {r.sub_items.filter(i => i.done).length}/{r.sub_items.length}
+              </span>
+            )}
             {isArchived && r.archived_date && (
               <span className="text-xs text-muted-foreground italic">
                 archived {formatDistanceToNow(new Date(r.archived_date), { addSuffix: true })}
@@ -61,6 +67,11 @@ function ReminderItem({ r, onEdit, onDelete, onArchive, onRevive, onZoomTo, isAr
               <Button variant="ghost" size="icon" className="h-11 w-11 text-muted-foreground hover:text-primary" onClick={() => onEdit(r)}>
                 <Pencil className="w-4 h-4" />
               </Button>
+              {onShare && (
+                <Button variant="ghost" size="icon" className="h-11 w-11 text-muted-foreground hover:text-primary" onClick={() => onShare(r)} title="Share">
+                  <Share2 className="w-4 h-4" />
+                </Button>
+              )}
               <Button variant="ghost" size="icon" className="h-11 w-11 text-muted-foreground hover:text-amber-500" onClick={() => onArchive(r.id)} title="Archive">
                 <Archive className="w-4 h-4" />
               </Button>
@@ -107,7 +118,7 @@ function usePullToRefresh(onRefresh) {
   return { containerRef, pulling, refreshing, onTouchStart, onTouchMove, onTouchEnd };
 }
 
-export default function ReminderListDrawer({ reminders, onDelete, onEdit, onArchive, onRevive, onRefresh, onZoomTo }) {
+export default function ReminderListDrawer({ reminders, onDelete, onEdit, onArchive, onRevive, onRefresh, onZoomTo, onShare }) {
   const [tab, setTab] = useState('active');
 
   const active = reminders.filter(r => !r.archived);
@@ -189,6 +200,7 @@ export default function ReminderListDrawer({ reminders, onDelete, onEdit, onArch
               onArchive={onArchive}
               onRevive={onRevive}
               onZoomTo={onZoomTo}
+              onShare={onShare}
               isArchived={tab === 'archived'}
             />
           ))}

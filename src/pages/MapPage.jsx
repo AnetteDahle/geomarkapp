@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -18,6 +18,9 @@ import TagFilterBar, { ALL_TAGS } from '@/components/map/TagFilterBar';
 import BottomNavBar from '@/components/map/BottomNavBar';
 import SettingsPanel from '@/components/map/SettingsPanel';
 import GeoPinMiniList from '@/components/map/GeoPinMiniList';
+import OnboardingModal from '@/components/onboarding/OnboardingModal';
+import TransferLocalPinsDialog from '@/components/transfer/TransferLocalPinsDialog';
+import SharePinSheet from '@/components/sharing/SharePinSheet';
 
 const BOTTOM_NAV_HEIGHT = 'calc(56px + env(safe-area-inset-bottom))';
 const TAB_ORDER = ['map', 'list', 'settings'];

@@ -1,0 +1,43 @@
+{
+  "name": "SharedPin",
+  "type": "object",
+  "properties": {
+    "reminder_id": {
+      "type": "string",
+      "description": "ID of the Reminder being shared"
+    },
+    "owner_id": {
+      "type": "string",
+      "description": "User ID of the owner"
+    },
+    "shared_with_user_id": {
+      "type": "string",
+      "description": "User ID of the recipient (for friend sharing)"
+    },
+    "share_token": {
+      "type": "string",
+      "description": "Unique token for public link sharing"
+    },
+    "share_type": {
+      "type": "string",
+      "enum": [
+        "friend",
+        "public_link"
+      ],
+      "description": "Type of share"
+    },
+    "reminder_snapshot": {
+      "type": "object",
+      "description": "Snapshot of reminder data for public link access"
+    },
+    "expires_at": {
+      "type": "string",
+      "description": "Optional expiry date ISO string"
+    }
+  },
+  "required": [
+    "reminder_id",
+    "owner_id",
+    "share_type"
+  ]
+}

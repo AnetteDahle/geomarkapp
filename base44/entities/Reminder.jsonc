@@ -64,6 +64,25 @@
     "group_id": {
       "type": "string",
       "description": "ID of the ReminderGroup this pin belongs to"
+    },
+    "sub_items": {
+      "type": "array",
+      "description": "Multiple checklist items attached to this pin",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "done": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      }
     }
   },
   "required": [
