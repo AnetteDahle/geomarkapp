@@ -57,7 +57,9 @@ function FlyToLocation({ flyTo }) {
   useEffect(() => {
     if (flyTo && flyTo !== prevRef.current) {
       prevRef.current = flyTo;
-      map.flyTo([flyTo.lat, flyTo.lng], flyTo.zoom || 16, { duration: 1.2 });
+      if (isFinite(flyTo.lat) && isFinite(flyTo.lng)) {
+        map.flyTo([flyTo.lat, flyTo.lng], flyTo.zoom || 16, { duration: 1.2 });
+      }
     }
   }, [flyTo, map]);
   return null;
@@ -111,7 +113,7 @@ export default function ReminderMap({
           </Marker>
         )}
 
-        {reminders.map((r) => (
+        {reminders.filter(r => isFinite(r.latitude) && isFinite(r.longitude)).map((r) => (
           <React.Fragment key={r.id}>
             <Marker position={[r.latitude, r.longitude]} icon={tealIcon}>
               <Popup>
