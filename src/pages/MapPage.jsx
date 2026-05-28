@@ -70,8 +70,50 @@ export default function MapPage() {
   );
   // flyTo: { lat, lng, zoom } — triggers ReminderMap to fly there
   const [flyTo, setFlyTo] = useState(null);
-  // panToUserTrigger: increment to trigger pan-back
   const [panToUserTrigger, setPanToUserTrigger] = useState(0);
+
+  // Onboarding
+  const [showOnboarding, setShowOnboarding] = useState(() => !localStorage.getItem('geopin_onboarded'));
+  const dismissOnboarding = useCallback(() => {
+    localStorage.setItem('geopin_onboarded', '1');
+    setShowOnboarding(false);
+  }, []);
+
+  // Transfer local→cloud dialog
+  const [showTransfer, setShowTransfer] = useState(false);
+  const transferShownRef = useRef(false);
+  useEffect(() => {
+    if (user && !isGuest && !transferShownRef.current) {
+      const raw = localStorage.getItem('geopin_local_reminders');
+      const localPins = raw ? JSON.parse(raw) : [];
+      if (localPins.length > 0) {
+        transferShownRef.current = true;
+        setShowTransfer(true);
+      }
+    }
+  }, [user, isGuest]);
+
+  const handleTransfer = useCallback(async () => {
+    const raw = localStorage.getItem('geopin_local_reminders');
+    const localPins = raw ? JSON.parse(raw) : [];
+    await Promise.all(localPins.map(p => cloud.create({
+      title: p.title, note: p.note, address: p.address,
+      latitude: p.latitude, longitude: p.longitude,
+      radius_meters: p.radius_meters, is_active: p.is_active ?? true,
+      tag: p.tag, scheduled_time: p.scheduled_time,
+      sub_items: p.sub_items, archived: p.archived,
+    })));
+    localStorage.removeItem('geopin_local_reminders');
+    setShowTransfer(false);
+  }, [cloud]);
+
+  // Share pin
+  const [sharingReminder, setSharingReminder] = useState(null);
+  const [shareOpen, setShareOpen] = useState(false);
+  const handleShare = useCallback((reminder) => {
+    setSharingReminder(reminder);
+    setShareOpen(true);
+  }, []);
 
   const handleProximity = useCallback((reminder, distance) => {
     setNotification({ ...reminder, distance });
@@ -181,6 +223,7 @@ export default function MapPage() {
           onRevive={handleRevive}
           onRefresh={handleRefresh}
           onZoomTo={handleZoomToReminder}
+          onShare={handleShare}
         />
       </div>
     ),
@@ -316,6 +359,24 @@ export default function MapPage() {
       />
 
       <ProximityToast notification={notification} onDismiss={() => setNotification(null)} />
+
+      {/* Onboarding */}
+      <OnboardingModal open={showOnboarding} onDismiss={dismissOnboarding} />
+
+      {/* Transfer local pins to cloud */}
+      <TransferLocalPinsDialog
+        open={showTransfer}
+        onTransfer={handleTransfer}
+        onSkip={() => setShowTransfer(false)}
+      />
+
+      {/* Share pin sheet */}
+      <SharePinSheet
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        reminder={sharingReminder}
+        user={user}
+      />
     </div>
   );
 }
