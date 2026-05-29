@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Circle, useMapEvents, useMap } from 'react-leaflet';
 import { Trash2 } from 'lucide-react';
 import 'leaflet/dist/leaflet.css';
@@ -85,6 +85,7 @@ export default function ReminderMap({
   placingMode = false, onCenterChange,
   flyTo, panToUserTrigger,
 }) {
+  const [mapsOpenId, setMapsOpenId] = useState(null);
   const defaultCenter = [51.505, -0.09];
   const center = userPosition ? [userPosition.lat, userPosition.lng] : defaultCenter;
 
@@ -124,12 +125,19 @@ export default function ReminderMap({
                   {r.address && <p className="text-xs text-gray-400 mt-1">{r.address}</p>}
                   <p className="text-xs text-gray-400 mt-1">Radius: {r.radius_meters || 200}m</p>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
-                    <button onClick={() => onEdit && onEdit(r)} className="text-xs text-blue-500 hover:text-blue-700">Edit</button>
-                    <button onClick={() => onDelete(r.id)} className="flex items-center gap-1 text-xs text-red-500 hover:text-red-700">
-                      <Trash2 className="w-3 h-3" /> Remove
-                    </button>
+                   <button onClick={() => onEdit && onEdit(r)} className="text-xs text-blue-500 hover:text-blue-700">Edit</button>
+                   {mapsOpenId !== r.id && (
+                     <button onClick={() => onDelete(r.id)} className="flex items-center gap-1 text-xs text-red-500 hover:text-red-700">
+                       <Trash2 className="w-3 h-3" /> Remove
+                     </button>
+                   )}
                   </div>
-                  <OpenInMapsButton lat={r.latitude} lng={r.longitude} label={r.title} />
+                  <OpenInMapsButton
+                   lat={r.latitude}
+                   lng={r.longitude}
+                   label={r.title}
+                   onOpenChange={(isOpen) => setMapsOpenId(isOpen ? r.id : null)}
+                  />
                 </div>
               </Popup>
             </Marker>
