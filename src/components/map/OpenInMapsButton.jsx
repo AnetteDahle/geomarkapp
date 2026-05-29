@@ -39,7 +39,7 @@ export default function OpenInMapsButton({ lat, lng, label = 'Location' }) {
         <Navigation className="w-3 h-3" /> Open in Maps
       </button>
       {open && (
-        <div className="absolute bottom-full left-0 mb-1 bg-white border border-gray-200 rounded-lg shadow-lg z-50 w-40 py-1 text-xs">
+        <div className="absolute top-full left-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg z-50 w-40 py-1 text-xs">
           {MAP_OPTIONS.map(opt => (
             <a
               key={opt.label}

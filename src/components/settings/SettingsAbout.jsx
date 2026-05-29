@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { MapPin, ChevronDown, ChevronUp } from 'lucide-react';
+import { MapPin, ChevronDown, ChevronUp, PlayCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 const APP_VERSION = '1.0.0';
 
@@ -38,7 +39,7 @@ function Collapsible({ title, content }) {
   );
 }
 
-export default function SettingsAbout() {
+export default function SettingsAbout({ onShowOnboarding }) {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
@@ -54,6 +55,13 @@ export default function SettingsAbout() {
       <p className="text-sm text-muted-foreground">
         Drop pins on the map and get reminded when you're nearby. Built for Android and iOS.
       </p>
+
+      {onShowOnboarding && (
+        <Button variant="outline" className="w-full justify-start gap-2" onClick={onShowOnboarding}>
+          <PlayCircle className="w-4 h-4 text-primary" />
+          Re-watch intro
+        </Button>
+      )}
 
       <div className="space-y-2">
         <h3 className="text-sm font-medium text-foreground">Legal</h3>

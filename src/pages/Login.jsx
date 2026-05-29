@@ -52,10 +52,10 @@ export default function Login() {
     }
   };
 
-  const handleGoogle = () => base44.auth.loginWithProvider("google", "/app");
-  const handleApple = () => base44.auth.loginWithProvider("apple", "/app");
-  const handleFacebook = () => base44.auth.loginWithProvider("facebook", "/app");
-  const handleMicrosoft = () => base44.auth.loginWithProvider("microsoft", "/app");
+  const handleGoogle = () => base44.auth.loginWithProvider("google", window.location.origin + "/app");
+  const handleApple = () => base44.auth.loginWithProvider("apple", window.location.origin + "/app");
+  const handleFacebook = () => base44.auth.loginWithProvider("facebook", window.location.origin + "/app");
+  const handleMicrosoft = () => base44.auth.loginWithProvider("microsoft", window.location.origin + "/app");
 
   return (
     <AuthLayout
