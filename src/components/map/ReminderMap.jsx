@@ -123,13 +123,13 @@ export default function ReminderMap({
                   {r.note && <p className="text-xs text-gray-500 mt-1">{r.note}</p>}
                   {r.address && <p className="text-xs text-gray-400 mt-1">{r.address}</p>}
                   <p className="text-xs text-gray-400 mt-1">Radius: {r.radius_meters || 200}m</p>
-                  <OpenInMapsButton lat={r.latitude} lng={r.longitude} label={r.title} />
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <button onClick={() => onEdit && onEdit(r)} className="text-xs text-blue-500 hover:text-blue-700">Edit</button>
                     <button onClick={() => onDelete(r.id)} className="flex items-center gap-1 text-xs text-red-500 hover:text-red-700">
                       <Trash2 className="w-3 h-3" /> Remove
                     </button>
                   </div>
+                  <OpenInMapsButton lat={r.latitude} lng={r.longitude} label={r.title} />
                 </div>
               </Popup>
             </Marker>
