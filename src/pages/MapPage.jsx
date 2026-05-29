@@ -361,7 +361,7 @@ export default function MapPage() {
       <ProximityToast notification={notification} onDismiss={() => setNotification(null)} />
 
       {/* Onboarding */}
-      <OnboardingModal open={showOnboarding} onDismiss={dismissOnboarding} />
+      {showOnboarding && <OnboardingModal open={showOnboarding} onDismiss={dismissOnboarding} />}
 
       {/* Transfer local pins to cloud */}
       <TransferLocalPinsDialog

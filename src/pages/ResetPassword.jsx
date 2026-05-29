@@ -1,10 +1,10 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Lock, Loader2, AlertTriangle } from "lucide-react";
+import { Lock, Loader2, AlertTriangle, ShieldCheck } from "lucide-react";
 import AuthLayout from "@/components/AuthLayout";
 
 export default function ResetPassword() {
@@ -15,6 +15,19 @@ export default function ResetPassword() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [externalProvider, setExternalProvider] = useState(null);
+
+  useEffect(() => {
+    // If no reset token, check if the current user is logged in via OAuth
+    if (!resetToken) {
+      base44.auth.me().then(user => {
+        if (user?.auth_provider && user.auth_provider !== 'email') {
+          const providerNames = { google: 'Google', apple: 'Apple', facebook: 'Facebook', microsoft: 'Microsoft' };
+          setExternalProvider(providerNames[user.auth_provider] || user.auth_provider);
+        }
+      }).catch(() => {});
+    }
+  }, [resetToken]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -35,6 +48,24 @@ export default function ResetPassword() {
   };
 
   if (!resetToken) {
+    if (externalProvider) {
+      return (
+        <AuthLayout
+          icon={ShieldCheck}
+          title="External sign-in"
+          subtitle={`You're signed in with ${externalProvider}`}
+          footer={
+            <Link to="/app" className="text-primary font-medium hover:underline">
+              Back to app
+            </Link>
+          }
+        >
+          <div className="p-4 rounded-lg bg-muted/50 border border-border text-sm text-center text-muted-foreground">
+            Your account uses <strong className="text-foreground">{externalProvider}</strong> for sign-in. To change your password, please visit <strong className="text-foreground">{externalProvider}</strong>'s account settings directly.
+          </div>
+        </AuthLayout>
+      );
+    }
     return (
       <AuthLayout
         icon={AlertTriangle}

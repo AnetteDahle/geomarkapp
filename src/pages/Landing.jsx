@@ -39,7 +39,7 @@ export default function Landing() {
           <Link to="/login">
             <Button className="w-full h-12 text-base font-medium" size="lg">
               <User className="w-5 h-5 mr-2" />
-              Sign in to sync reminders
+              Sign in
             </Button>
           </Link>
 

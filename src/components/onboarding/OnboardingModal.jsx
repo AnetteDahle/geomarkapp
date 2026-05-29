@@ -14,7 +14,7 @@ const STEPS = [
     icon: Bell,
     color: 'bg-amber-100 text-amber-600',
     title: 'Get Proximity Alerts',
-    description: 'When you walk near a pin, you\'ll get notified automatically — even without opening the app.',
+    description: 'When you move near a pin, you\'ll get notified automatically — even without opening the app.',
   },
   {
     icon: Layers,
@@ -42,9 +42,11 @@ const STEPS = [
   },
 ];
 
-export default function OnboardingModal({ onDismiss }) {
+export default function OnboardingModal({ open, onDismiss }) {
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState(1);
+
+  if (!open) return null;
 
   const goTo = (next) => {
     setDir(next > step ? 1 : -1);

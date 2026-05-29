@@ -22,7 +22,6 @@ const NAV_ITEMS = [
   { id: 'datasync', label: 'Local data', icon: HardDrive },
   { id: 'theme', label: 'Theme', icon: Palette },
   { id: 'power', label: 'Power', icon: Zap },
-  { id: 'language', label: 'Language', icon: Globe },
   { id: 'report', label: 'Report', icon: AlertTriangle },
   { id: 'about', label: 'About', icon: Info },
 ];
@@ -56,7 +55,6 @@ export default function SettingsPanel({ user, onLogout, powerSaving, onTogglePow
             { id: 'datasync', label: 'Local data', icon: HardDrive },
             { id: 'theme', label: 'Theme', icon: Palette },
             { id: 'power', label: 'Power Saving', icon: Zap },
-            { id: 'language', label: 'Language', icon: Globe },
             { id: 'report', label: 'Report an Error', icon: AlertTriangle },
             { id: 'about', label: 'About', icon: Info },
           ].map(({ id, label, icon: Icon }) => (
@@ -73,7 +71,6 @@ export default function SettingsPanel({ user, onLogout, powerSaving, onTogglePow
         {section === 'datasync' && <div className="w-full max-w-xs"><SettingsDataSync reminders={[]} isGuest /></div>}
         {section === 'theme' && <div className="w-full max-w-xs"><SettingsTheme /></div>}
         {section === 'power' && <div className="w-full max-w-xs"><SettingsPowerSaving enabled={powerSaving} onToggle={onTogglePowerSaving} /></div>}
-        {section === 'language' && <div className="w-full max-w-xs"><SettingsLanguage /></div>}
         {section === 'report' && <div className="w-full max-w-xs"><SettingsReportError user={null} /></div>}
         {section === 'about' && <div className="w-full max-w-xs"><SettingsAbout onShowOnboarding={onShowOnboarding} /></div>}
         {onShowOnboarding && (
@@ -94,7 +91,6 @@ export default function SettingsPanel({ user, onLogout, powerSaving, onTogglePow
       case 'datasync': return <SettingsDataSync reminders={reminders} isGuest={!user} />;
       case 'theme': return <SettingsTheme />;
       case 'power': return <SettingsPowerSaving enabled={powerSaving} onToggle={onTogglePowerSaving} />;
-      case 'language': return <SettingsLanguage />;
       case 'report': return <SettingsReportError user={user} />;
       case 'about': return <SettingsAbout onShowOnboarding={onShowOnboarding} />;
       default: return null;

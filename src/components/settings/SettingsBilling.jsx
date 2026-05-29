@@ -8,14 +8,14 @@ const PLANS = [
   id: 'free',
   name: 'Free',
   price: 'Free',
-  features: ['Up to 10 pins', 'Basic categories', 'Local storage'],
+  features: ['Up to 10 pins', 'Basic categories', 'Advertisements'],
   current: true
 },
 {
   id: 'pro',
   name: 'Pro',
   price: '$2.99/mo',
-  features: ['Unlimited pins', 'Custom pin colors', 'Cloud sync', 'Priority support'],
+  features: ['Unlimited pins', 'Custom pin colors', 'Free of advertisements'],
   current: false
 }];
 
