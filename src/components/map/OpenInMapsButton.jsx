@@ -1,56 +1,64 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { Navigation } from 'lucide-react';
 
 const MAP_OPTIONS = [
-  {
-    label: 'Google Maps',
-    url: (lat, lng, label) => `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`,
-  },
-  {
-    label: 'Apple Maps',
-    url: (lat, lng, label) => `https://maps.apple.com/?q=${encodeURIComponent(label)}&ll=${lat},${lng}`,
-  },
-  {
-    label: 'Waze',
-    url: (lat, lng) => `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`,
-  },
-  {
-    label: 'OpenStreetMap',
-    url: (lat, lng) => `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}&zoom=16`,
-  },
+  { label: 'Google Maps', url: (lat, lng) => `https://www.google.com/maps/search/?api=1&query=${lat},${lng}` },
+  { label: 'Apple Maps', url: (lat, lng, label) => `https://maps.apple.com/?q=${encodeURIComponent(label)}&ll=${lat},${lng}` },
+  { label: 'Waze', url: (lat, lng) => `https://waze.com/ul?ll=${lat},${lng}&navigate=yes` },
+  { label: 'OpenStreetMap', url: (lat, lng) => `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}&zoom=16` },
 ];
 
-export default function OpenInMapsButton({ lat, lng, label = 'Location', onOpenChange }) {
+function rectsOverlap(a, b) {
+  return !(a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom);
+}
+
+/**
+ * onOpenChange(isOpen, coversTrashButton)
+ * trashRef: ref to the trash <button> element so we can detect overlap
+ */
+export default function OpenInMapsButton({ lat, lng, label = 'Location', onOpenChange, trashRef }) {
   const [open, setOpen] = useState(false);
   const [openUpward, setOpenUpward] = useState(false);
-  const ref = useRef(null);
+  const containerRef = useRef(null);
   const buttonRef = useRef(null);
+  const dropdownRef = useRef(null);
 
+  // Close on outside click
   useEffect(() => {
     const handler = (e) => {
-      if (ref.current && !ref.current.contains(e.target)) {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
         setOpen(false);
-        onOpenChange?.(false);
+        onOpenChange?.(false, false);
       }
     };
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
   }, [onOpenChange]);
 
+  // After dropdown renders, check overlap with trash button
+  useLayoutEffect(() => {
+    if (!open || !dropdownRef.current) return;
+    let covers = false;
+    if (trashRef?.current) {
+      const dropRect = dropdownRef.current.getBoundingClientRect();
+      const trashRect = trashRef.current.getBoundingClientRect();
+      covers = rectsOverlap(dropRect, trashRect);
+    }
+    onOpenChange?.(true, covers);
+  }, [open, openUpward]); // re-check when direction changes
+
   const handleToggle = () => {
     const next = !open;
     if (next && buttonRef.current) {
       const rect = buttonRef.current.getBoundingClientRect();
-      const spaceBelow = window.innerHeight - rect.bottom;
-      // Dropdown is ~130px tall (4 items × ~32px)
-      setOpenUpward(spaceBelow < 140);
+      setOpenUpward(window.innerHeight - rect.bottom < 140);
     }
     setOpen(next);
-    onOpenChange?.(next);
+    if (!next) onOpenChange?.(false, false);
   };
 
   return (
-    <div ref={ref} className="relative mt-2">
+    <div ref={containerRef} className="relative mt-2">
       <button
         ref={buttonRef}
         onClick={handleToggle}
@@ -60,6 +68,7 @@ export default function OpenInMapsButton({ lat, lng, label = 'Location', onOpenC
       </button>
       {open && (
         <div
+          ref={dropdownRef}
           className={`absolute ${openUpward ? 'bottom-full mb-1' : 'top-full mt-1'} left-0 bg-white border border-gray-200 rounded-lg shadow-lg z-[9999] w-40 py-1 text-xs`}
         >
           {MAP_OPTIONS.map(opt => (
@@ -69,7 +78,7 @@ export default function OpenInMapsButton({ lat, lng, label = 'Location', onOpenC
               target="_blank"
               rel="noopener noreferrer"
               className="block px-3 py-2 hover:bg-gray-50 text-gray-700"
-              onClick={() => { setOpen(false); onOpenChange?.(false); }}
+              onClick={() => { setOpen(false); onOpenChange?.(false, false); }}
             >
               {opt.label}
             </a>

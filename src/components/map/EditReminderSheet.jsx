@@ -5,11 +5,11 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
-import { Pencil, Save } from 'lucide-react';
+import { Pencil, Save, MapPin } from 'lucide-react';
 import { ALL_TAGS, getTagColor } from './TagFilterBar';
 import SubItemsEditor from './SubItemsEditor';
 
-export default function EditReminderSheet({ open, onOpenChange, reminder, onSave }) {
+export default function EditReminderSheet({ open, onOpenChange, reminder, onSave, onChangeLocation }) {
   const [title, setTitle] = useState('');
   const [note, setNote] = useState('');
   const [address, setAddress] = useState('');
@@ -47,9 +47,17 @@ export default function EditReminderSheet({ open, onOpenChange, reminder, onSave
     onOpenChange(false);
   };
 
+  const handleChangeLocation = () => {
+    onOpenChange(false);
+    onChangeLocation?.(reminder);
+  };
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="sm:max-w-md overflow-y-auto">
+      <SheetContent
+        className="w-full sm:max-w-md overflow-y-auto"
+        style={{ zIndex: 1500 }}
+      >
         <SheetHeader>
           <SheetTitle className="font-heading flex items-center gap-2">
             <Pencil className="w-5 h-5 text-primary" />
@@ -75,6 +83,19 @@ export default function EditReminderSheet({ open, onOpenChange, reminder, onSave
             <Label htmlFor="edit-address">Location name</Label>
             <Input id="edit-address" placeholder="e.g. Whole Foods on 5th Ave" value={address} onChange={(e) => setAddress(e.target.value)} />
           </div>
+
+          {/* Change location on map */}
+          {onChangeLocation && (
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              onClick={handleChangeLocation}
+            >
+              <MapPin className="w-4 h-4 mr-2" />
+              Move pin on map
+            </Button>
+          )}
 
           <div className="space-y-2">
             <Label>Category tag</Label>

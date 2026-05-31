@@ -51,7 +51,6 @@ function FlyToUser({ userPosition }) {
   return null;
 }
 
-// Imperatively fly to a location when flyTo prop changes
 function FlyToLocation({ flyTo }) {
   const map = useMap();
   const prevRef = useRef(null);
@@ -66,7 +65,6 @@ function FlyToLocation({ flyTo }) {
   return null;
 }
 
-// Pan back to user
 function PanToUser({ trigger, userPosition }) {
   const map = useMap();
   const prevTrigger = useRef(null);
@@ -79,13 +77,59 @@ function PanToUser({ trigger, userPosition }) {
   return null;
 }
 
+// Per-reminder popup state
+function ReminderMarker({ r, onDelete, onEdit }) {
+  const [mapsOpen, setMapsOpen] = useState(false);
+  const [coversTrash, setCoversTrash] = useState(false);
+  const trashRef = useRef(null);
+
+  const handleMapsChange = (isOpen, covers) => {
+    setMapsOpen(isOpen);
+    setCoversTrash(covers);
+  };
+
+  return (
+    <Marker position={[r.latitude, r.longitude]} icon={tealIcon}>
+      <Popup>
+        <div className="min-w-[160px]">
+          <p className="font-semibold text-sm">{r.title}</p>
+          {r.note && <p className="text-xs text-gray-500 mt-1">{r.note}</p>}
+          {r.address && <p className="text-xs text-gray-400 mt-1">{r.address}</p>}
+          <p className="text-xs text-gray-400 mt-1">Radius: {r.radius_meters || 200}m</p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <button onClick={() => onEdit && onEdit(r)} className="text-xs text-blue-500 hover:text-blue-700">Edit</button>
+            {!coversTrash && (
+              <button
+                ref={trashRef}
+                onClick={() => onDelete(r.id)}
+                className="flex items-center gap-1 text-xs text-red-500 hover:text-red-700"
+              >
+                <Trash2 className="w-3 h-3" /> Remove
+              </button>
+            )}
+            {coversTrash && (
+              <span ref={trashRef} className="inline-block w-0 h-0 overflow-hidden" />
+            )}
+          </div>
+          <OpenInMapsButton
+            lat={r.latitude}
+            lng={r.longitude}
+            label={r.title}
+            onOpenChange={handleMapsChange}
+            trashRef={trashRef}
+          />
+        </div>
+      </Popup>
+    </Marker>
+  );
+}
+
 export default function ReminderMap({
   reminders, onMapClick, onDelete, onEdit,
   userPosition, selectedLocation,
   placingMode = false, onCenterChange,
   flyTo, panToUserTrigger,
 }) {
-  const [mapsOpenId, setMapsOpenId] = useState(null);
   const defaultCenter = [51.505, -0.09];
   const center = userPosition ? [userPosition.lat, userPosition.lng] : defaultCenter;
 
@@ -96,7 +140,6 @@ export default function ReminderMap({
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
-        {/* Only handle map clicks when NOT in placing mode */}
         <MapClickHandler onMapClick={onMapClick} active={!placingMode} />
         <MapCenterTracker onCenterChange={onCenterChange} active={placingMode} />
         <FlyToUser userPosition={userPosition} />
@@ -117,30 +160,7 @@ export default function ReminderMap({
 
         {reminders.filter(r => isFinite(r.latitude) && isFinite(r.longitude)).map((r) => (
           <React.Fragment key={r.id}>
-            <Marker position={[r.latitude, r.longitude]} icon={tealIcon}>
-              <Popup>
-                <div className="min-w-[160px]">
-                  <p className="font-semibold text-sm">{r.title}</p>
-                  {r.note && <p className="text-xs text-gray-500 mt-1">{r.note}</p>}
-                  {r.address && <p className="text-xs text-gray-400 mt-1">{r.address}</p>}
-                  <p className="text-xs text-gray-400 mt-1">Radius: {r.radius_meters || 200}m</p>
-                  <div className="mt-2 flex flex-wrap items-center gap-2">
-                   <button onClick={() => onEdit && onEdit(r)} className="text-xs text-blue-500 hover:text-blue-700">Edit</button>
-                   {mapsOpenId !== r.id && (
-                     <button onClick={() => onDelete(r.id)} className="flex items-center gap-1 text-xs text-red-500 hover:text-red-700">
-                       <Trash2 className="w-3 h-3" /> Remove
-                     </button>
-                   )}
-                  </div>
-                  <OpenInMapsButton
-                   lat={r.latitude}
-                   lng={r.longitude}
-                   label={r.title}
-                   onOpenChange={(isOpen) => setMapsOpenId(isOpen ? r.id : null)}
-                  />
-                </div>
-              </Popup>
-            </Marker>
+            <ReminderMarker r={r} onDelete={onDelete} onEdit={onEdit} />
             <Circle
               center={[r.latitude, r.longitude]}
               radius={r.radius_meters || 200}
@@ -150,7 +170,7 @@ export default function ReminderMap({
         ))}
       </MapContainer>
 
-      {/* Crosshair overlay — pointer-events-none so map stays draggable */}
+      {/* Crosshair overlay for placing mode */}
       {placingMode && (
         <div className="absolute inset-0 pointer-events-none z-[500] flex items-center justify-center">
           <div className="relative flex items-center justify-center">

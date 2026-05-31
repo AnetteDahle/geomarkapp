@@ -5,7 +5,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
-import { MapPin, Save, Search, X } from 'lucide-react';
+import { MapPin, Save, Search, X, Move } from 'lucide-react';
 import { ALL_TAGS, getTagColor } from './TagFilterBar';
 import SubItemsEditor from './SubItemsEditor';
 
@@ -82,7 +82,7 @@ function AddressSearch({ value, onChange, onSelectCoords }) {
   );
 }
 
-export default function CreateReminderSheet({ open, onOpenChange, location, onCreate, onLocationChange, placingMode }) {
+export default function CreateReminderSheet({ open, onOpenChange, location, onCreate, onLocationChange, placingMode, onMovePinStart }) {
   const [title, setTitle] = useState('');
   const [note, setNote] = useState('');
   const [address, setAddress] = useState('');
@@ -150,6 +150,19 @@ export default function CreateReminderSheet({ open, onOpenChange, location, onCr
               onSelectCoords={onLocationChange}
             />
           </div>
+
+          {/* Move pin on map button — only shown on mobile (touch devices) */}
+          {onMovePinStart && (
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              onClick={onMovePinStart}
+            >
+              <Move className="w-4 h-4 mr-2" />
+              Move pin on map
+            </Button>
+          )}
 
           <div className="space-y-2">
             <Label>Category tag</Label>

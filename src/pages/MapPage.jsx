@@ -1,7 +1,6 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { LogIn, SlidersHorizontal, Plus, Crosshair } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/lib/AuthContext';
@@ -21,6 +20,7 @@ import GeoPinMiniList from '@/components/map/GeoPinMiniList';
 import OnboardingModal from '@/components/onboarding/OnboardingModal';
 import TransferLocalPinsDialog from '@/components/transfer/TransferLocalPinsDialog';
 import SharePinSheet from '@/components/sharing/SharePinSheet';
+import MovePinOverlay from '@/components/map/MovePinOverlay';
 
 const BOTTOM_NAV_HEIGHT = 'calc(56px + env(safe-area-inset-bottom))';
 const TAB_ORDER = ['map', 'list', 'settings'];
@@ -58,17 +58,23 @@ export default function MapPage() {
 
   const [selectedLocation, setSelectedLocation] = useState(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  // placingMode = crosshair is active; movingPin = user tapped "Move pin" → sheet hidden, full map shown
   const [placingMode, setPlacingMode] = useState(false);
+  const [movingPin, setMovingPin] = useState(false); // for NEW pin: hide sheet temporarily
   const [mapCenter, setMapCenter] = useState(null);
+
   const [editingReminder, setEditingReminder] = useState(null);
   const [editOpen, setEditOpen] = useState(false);
+  // relocatingReminder: editing existing pin's location via crosshair mode
+  const [relocatingReminder, setRelocatingReminder] = useState(null);
+  const [relocating, setRelocating] = useState(false);
+
   const [notification, setNotification] = useState(null);
   const [activeTags, setActiveTags] = useState([...ALL_TAGS]);
   const [filterOpen, setFilterOpen] = useState(false);
   const [powerSaving, setPowerSaving] = useState(
     () => localStorage.getItem('geopin_power_saving') === 'true'
   );
-  // flyTo: { lat, lng, zoom } — triggers ReminderMap to fly there
   const [flyTo, setFlyTo] = useState(null);
   const [panToUserTrigger, setPanToUserTrigger] = useState(0);
 
@@ -137,6 +143,25 @@ export default function MapPage() {
   const handleAddButton = useCallback(() => {
     setPlacingMode(true);
     setSheetOpen(true);
+    setMovingPin(false);
+  }, []);
+
+  // "Move pin" button inside CreateReminderSheet — hide sheet, show full map with overlay
+  const handleMovePinStart = useCallback(() => {
+    setMovingPin(true);
+    setSheetOpen(false);
+  }, []);
+
+  const handleMovePinConfirm = useCallback(() => {
+    setMovingPin(false);
+    setSheetOpen(true);
+  }, []);
+
+  const handleMovePinCancel = useCallback(() => {
+    setMovingPin(false);
+    setPlacingMode(false);
+    setMapCenter(null);
+    setSelectedLocation(null);
   }, []);
 
   const handleCreate = useCallback(async (data) => {
@@ -144,6 +169,7 @@ export default function MapPage() {
     setSelectedLocation(null);
     setPlacingMode(false);
     setMapCenter(null);
+    setMovingPin(false);
   }, [createReminder]);
 
   const handleDelete = useCallback(async (id) => { await deleteReminder(id); }, [deleteReminder]);
@@ -151,6 +177,39 @@ export default function MapPage() {
   const handleUpdate = useCallback(async (id, data) => { await updateReminder(id, data); }, [updateReminder]);
   const handleArchive = useCallback(async (id) => { await archiveReminder(id); }, [archiveReminder]);
   const handleRevive = useCallback(async (id) => { await reviveReminder(id); }, [reviveReminder]);
+
+  // "Move pin on map" from EditReminderSheet
+  const handleChangeLocation = useCallback((reminder) => {
+    setRelocatingReminder(reminder);
+    setRelocating(true);
+    setEditOpen(false);
+    // Fly to the reminder's current location so user sees it centred
+    setFlyTo({ lat: reminder.latitude, lng: reminder.longitude, zoom: 16, _id: reminder.id + '-relocate' });
+    setMapCenter({ lat: reminder.latitude, lng: reminder.longitude });
+  }, []);
+
+  const handleRelocateConfirm = useCallback(async () => {
+    if (relocatingReminder && mapCenter) {
+      await updateReminder(relocatingReminder.id, {
+        latitude: mapCenter.lat,
+        longitude: mapCenter.lng,
+      });
+    }
+    setRelocating(false);
+    setRelocatingReminder(null);
+    setMapCenter(null);
+  }, [relocatingReminder, mapCenter, updateReminder]);
+
+  const handleRelocateCancel = useCallback(() => {
+    setRelocating(false);
+    setRelocatingReminder(null);
+    setMapCenter(null);
+    // Re-open edit sheet
+    if (relocatingReminder) {
+      setEditingReminder(relocatingReminder);
+      setEditOpen(true);
+    }
+  }, [relocatingReminder]);
 
   const toggleTag = useCallback((tag) => {
     setActiveTags(prev => prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag]);
@@ -163,15 +222,12 @@ export default function MapPage() {
 
   const handleLogout = () => base44.auth.logout('/');
 
-  // Zoom to a reminder from the list — switch to map tab and fly there
   const handleZoomToReminder = useCallback((reminder) => {
     handleTabChange('map');
     setFlyTo({ lat: reminder.latitude, lng: reminder.longitude, zoom: 16, _id: reminder.id + Date.now() });
   }, [handleTabChange]);
 
-  // Refresh for pull-to-refresh
   const handleRefresh = useCallback(async () => {
-    // For cloud, invalidation happens via query; just await a short tick
     await new Promise(r => setTimeout(r, 600));
   }, []);
 
@@ -181,11 +237,16 @@ export default function MapPage() {
 
   const visibleReminders = reminders.filter(r => !r.archived && (!r.tag || activeTags.includes(r.tag)));
 
+  // Any crosshair-placing mode active
+  const crosshairActive = placingMode || relocating;
+  // Hide normal map UI overlays in these modes
+  const hideMapUI = movingPin || relocating;
+
   const tabContent = {
     map: (
       <>
         {/* Empty state hint */}
-        {reminders.filter(r => !r.archived).length === 0 && !isLoading && !filterOpen && (
+        {reminders.filter(r => !r.archived).length === 0 && !isLoading && !filterOpen && !hideMapUI && (
           <div
             className="absolute left-1/2 -translate-x-1/2 z-[400] pointer-events-none"
             style={{ bottom: 'calc(56px + env(safe-area-inset-bottom) + 16px)' }}
@@ -205,12 +266,28 @@ export default function MapPage() {
             onEdit={handleEdit}
             userPosition={userPosition}
             selectedLocation={selectedLocation}
-            placingMode={placingMode}
+            placingMode={crosshairActive}
             onCenterChange={(center) => setMapCenter({ lat: center.lat, lng: center.lng })}
             flyTo={flyTo}
             panToUserTrigger={panToUserTrigger}
           />
         </div>
+
+        {/* Move-pin overlay for new pin (sheet hidden, full map) */}
+        {movingPin && (
+          <MovePinOverlay
+            onConfirm={handleMovePinConfirm}
+            onCancel={handleMovePinCancel}
+          />
+        )}
+
+        {/* Relocate overlay for existing pin */}
+        {relocating && (
+          <MovePinOverlay
+            onConfirm={handleRelocateConfirm}
+            onCancel={handleRelocateCancel}
+          />
+        )}
       </>
     ),
     list: (
@@ -243,14 +320,13 @@ export default function MapPage() {
   return (
     <div className="h-screen w-screen relative flex flex-col overflow-hidden">
 
-      {/* Top-right controls — only on Map tab */}
-      {activeTab === 'map' && (
+      {/* Top-right controls — only on Map tab, hidden in move/relocate mode */}
+      {activeTab === 'map' && !hideMapUI && (
         <div
           className="absolute right-3 z-[400] flex flex-col items-end gap-2 pointer-events-auto"
           style={{ top: 'calc(env(safe-area-inset-top) + 12px)' }}
         >
           <div className="flex items-center gap-2">
-            {/* Locate me button */}
             {userPosition && (
               <Button
                 variant="secondary"
@@ -288,8 +364,8 @@ export default function MapPage() {
         </div>
       )}
 
-      {/* GeoPin mini-list badge — bottom-left, above nav bar */}
-      {activeTab === 'map' && (
+      {/* GeoPin mini-list — hidden in move/relocate mode */}
+      {activeTab === 'map' && !hideMapUI && (
         <div
           className="absolute left-3 z-[400]"
           style={{ bottom: 'calc(56px + env(safe-area-inset-bottom) + 12px)' }}
@@ -301,8 +377,8 @@ export default function MapPage() {
         </div>
       )}
 
-      {/* Add button — bottom-right, above nav bar */}
-      {activeTab === 'map' && !sheetOpen && (
+      {/* Add button — hidden when sheet is open OR in move/relocate mode */}
+      {activeTab === 'map' && !sheetOpen && !hideMapUI && (
         <div
           className="absolute right-4 z-[400] pointer-events-auto"
           style={{ bottom: 'calc(56px + env(safe-area-inset-bottom) + 12px)' }}
@@ -336,12 +412,12 @@ export default function MapPage() {
       {/* Bottom Navigation — always on top */}
       <BottomNavBar activeTab={activeTab} onTabChange={handleTabChange} />
 
-      {/* Sheets — outside animation wrapper so they don't slide */}
+      {/* Sheets — outside animation wrapper */}
       <CreateReminderSheet
         open={sheetOpen}
         onOpenChange={(open) => {
           setSheetOpen(open);
-          if (!open) { setSelectedLocation(null); setPlacingMode(false); setMapCenter(null); }
+          if (!open) { setSelectedLocation(null); setPlacingMode(false); setMapCenter(null); setMovingPin(false); }
         }}
         location={placingMode ? mapCenter : selectedLocation}
         onCreate={handleCreate}
@@ -350,27 +426,26 @@ export default function MapPage() {
           setMapCenter(coords);
           setSelectedLocation(coords);
         }}
+        onMovePinStart={handleMovePinStart}
       />
       <EditReminderSheet
         open={editOpen}
         onOpenChange={setEditOpen}
         reminder={editingReminder}
         onSave={handleUpdate}
+        onChangeLocation={handleChangeLocation}
       />
 
       <ProximityToast notification={notification} onDismiss={() => setNotification(null)} />
 
-      {/* Onboarding */}
       {showOnboarding && <OnboardingModal open={showOnboarding} onDismiss={dismissOnboarding} />}
 
-      {/* Transfer local pins to cloud */}
       <TransferLocalPinsDialog
         open={showTransfer}
         onTransfer={handleTransfer}
         onSkip={() => setShowTransfer(false)}
       />
 
-      {/* Share pin sheet */}
       <SharePinSheet
         open={shareOpen}
         onOpenChange={setShareOpen}
