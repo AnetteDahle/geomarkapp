@@ -101,9 +101,9 @@ export default function SettingsBilling({ user }) {
         {/* Premium */}
         <div className="border-2 border-primary rounded-xl p-4 relative overflow-hidden">
           <div className="absolute top-3 right-3">
-            <span className="flex items-center gap-1 text-[10px] font-bold text-primary bg-primary/10 px-2 py-1 rounded-full hidden">
-              <Star className="w-3 h-3" /> PREMIUM
-            </span>
+            
+
+            
           </div>
           <div className="flex items-center justify-between mb-3">
             <div>
