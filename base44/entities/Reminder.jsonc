@@ -59,15 +59,15 @@
     },
     "color": {
       "type": "string",
-      "description": "Custom hex color for this pin (premium)"
+      "description": "Custom hex color for this mark (premium)"
     },
     "group_id": {
       "type": "string",
-      "description": "ID of the ReminderGroup this pin belongs to"
+      "description": "ID of the ReminderGroup this mark belongs to"
     },
     "sub_items": {
       "type": "array",
-      "description": "Multiple checklist items attached to this pin",
+      "description": "Multiple checklist items attached to this mark",
       "items": {
         "type": "object",
         "properties": {

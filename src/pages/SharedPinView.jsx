@@ -50,9 +50,9 @@ export default function SharedPinView() {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background px-6 text-center">
         <MapPin className="w-12 h-12 text-muted-foreground opacity-30 mb-4" />
-        <h1 className="text-xl font-bold text-foreground mb-2">Pin not found</h1>
+        <h1 className="text-xl font-bold text-foreground mb-2">Mark not found</h1>
         <p className="text-sm text-muted-foreground mb-6">This link may have expired or been revoked.</p>
-        <Link to="/"><Button variant="outline">Go to GeoPin</Button></Link>
+        <Link to="/"><Button variant="outline">Go to GeoMark</Button></Link>
       </div>
     );
   }
@@ -68,7 +68,7 @@ export default function SharedPinView() {
       <div className="bg-card border-b border-border px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <MapPin className="w-5 h-5 text-primary" />
-          <span className="font-heading font-bold text-base">GeoPin</span>
+          <span className="font-heading font-bold text-base">GeoMark</span>
         </div>
         <Link to="/">
           <Button variant="outline" size="sm" className="h-8 text-xs gap-1">
@@ -106,7 +106,7 @@ export default function SharedPinView() {
       {/* Details */}
       <div className="flex-1 max-w-lg mx-auto w-full px-4 py-6 space-y-4">
         <div>
-          <h1 className="font-heading font-bold text-2xl text-foreground">{pin.title || 'Shared Pin'}</h1>
+          <h1 className="font-heading font-bold text-2xl text-foreground">{pin.title || 'Shared Mark'}</h1>
           {pin.address && (
             <p className="text-sm text-muted-foreground mt-1 flex items-center gap-1">
               <MapPin className="w-3.5 h-3.5 shrink-0" /> {pin.address}
@@ -164,7 +164,7 @@ export default function SharedPinView() {
           <Link to="/">
             <Button className="gap-2">
               <MapPin className="w-4 h-4" />
-              Try GeoPin for free
+              Try GeoMark for free
             </Button>
           </Link>
         </div>

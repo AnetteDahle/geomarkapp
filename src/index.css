@@ -86,6 +86,9 @@
     user-select: none;
     -webkit-user-select: none;
   }
+  html, body, #root {
+    height: 100%;
+  }
   body {
     @apply bg-background text-foreground;
     overscroll-behavior: none;
@@ -96,6 +99,27 @@
     user-select: text;
     -webkit-user-select: text;
   }
+}
+
+/* Full-height app shell.
+   On phones, 100vh is the *large* viewport (it includes the browser's address
+   bar), so a 100vh container is taller than the visible area and the bottom
+   of the app gets cut off / pushed below the fold. 100dvh is the *dynamic*
+   viewport: it shrinks when the address bar is shown and grows when it hides,
+   so it always matches the space actually available. Installed (standalone)
+   pick up 100dvh too; older browsers fall back to 100vh. */
+.app-shell {
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* The layout is viewed on iOS in landscape, where the safe-area insets sit on
+   the left/right instead of top/bottom. Use the physical insets so content
+   never sits under the notch, and keep viewport-fit=cover in index.html so
+   these values are non-zero. */
+.safe-area {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
 }
 
 .leaflet-container {

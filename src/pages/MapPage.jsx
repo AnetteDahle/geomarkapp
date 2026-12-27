@@ -22,7 +22,10 @@ import TransferLocalPinsDialog from '@/components/transfer/TransferLocalPinsDial
 import SharePinSheet from '@/components/sharing/SharePinSheet';
 import MovePinOverlay from '@/components/map/MovePinOverlay';
 
-const BOTTOM_NAV_HEIGHT = 'calc(56px + env(safe-area-inset-bottom))';
+// Height reserved for the bottom nav bar. The root "app-shell" already adds
+// the bottom safe-area padding, so the in-flow content only needs the 56px bar
+// itself — adding env(safe-area-inset-bottom) here as well would double it.
+const BOTTOM_NAV_HEIGHT = '56px';
 const TAB_ORDER = ['map', 'list', 'settings'];
 
 const slideVariants = {
@@ -58,14 +61,14 @@ export default function MapPage() {
 
   const [selectedLocation, setSelectedLocation] = useState(null);
   const [sheetOpen, setSheetOpen] = useState(false);
-  // placingMode = crosshair is active; movingPin = user tapped "Move pin" → sheet hidden, full map shown
+  // placingMode = crosshair is active; movingPin = user tapped "Move mark" → sheet hidden, full map shown
   const [placingMode, setPlacingMode] = useState(false);
   const [movingPin, setMovingPin] = useState(false); // for NEW pin: hide sheet temporarily
   const [mapCenter, setMapCenter] = useState(null);
 
   const [editingReminder, setEditingReminder] = useState(null);
   const [editOpen, setEditOpen] = useState(false);
-  // relocatingReminder: editing existing pin's location via crosshair mode
+  // relocatingReminder: editing existing mark's location via crosshair mode
   const [relocatingReminder, setRelocatingReminder] = useState(null);
   const [relocating, setRelocating] = useState(false);
 
@@ -157,7 +160,7 @@ export default function MapPage() {
     setMovingPin(false);
   }, []);
 
-  // "Move pin" button inside CreateReminderSheet — hide sheet, show full map with overlay
+  // "Move mark" button inside CreateReminderSheet — hide sheet, show full map with overlay
   const handleMovePinStart = useCallback(() => {
     setMovingPin(true);
     setSheetOpen(false);
@@ -189,7 +192,7 @@ export default function MapPage() {
   const handleArchive = useCallback(async (id) => { await archiveReminder(id); }, [archiveReminder]);
   const handleRevive = useCallback(async (id) => { await reviveReminder(id); }, [reviveReminder]);
 
-  // "Move pin on map" from EditReminderSheet
+  // "Move mark on map" from EditReminderSheet
   const handleChangeLocation = useCallback((reminder) => {
     setRelocatingReminder(reminder);
     setRelocating(true);
@@ -262,10 +265,10 @@ export default function MapPage() {
             className="absolute left-1/2 -translate-x-1/2 z-[400] pointer-events-none"
             style={{ bottom: 'calc(56px + env(safe-area-inset-bottom) + 16px)' }}
           >
-            <div className="bg-card/90 backdrop-blur-md rounded-xl shadow-lg px-5 py-3 border border-border/50 text-center">
+            {/* <div className="bg-card/90 backdrop-blur-md rounded-xl shadow-lg px-5 py-3 border border-border/50 text-center">
               <p className="text-sm font-medium text-foreground">No reminders yet</p>
               <p className="text-xs text-muted-foreground mt-0.5">Press + to drop a reminder pin</p>
-            </div>
+            </div> */}
           </div>
         )}
 
@@ -284,7 +287,7 @@ export default function MapPage() {
           />
         </div>
 
-        {/* Move-pin overlay for new pin (sheet hidden, full map) */}
+        {/* Move-mark overlay for new mark (sheet hidden, full map) */}
         {movingPin && (
           <MovePinOverlay
             onConfirm={handleMovePinConfirm}
@@ -292,7 +295,7 @@ export default function MapPage() {
           />
         )}
 
-        {/* Relocate overlay for existing pin */}
+        {/* Relocate overlay for existing mark */}
         {relocating && (
           <MovePinOverlay
             onConfirm={handleRelocateConfirm}
@@ -302,7 +305,7 @@ export default function MapPage() {
       </>
     ),
     list: (
-      <div className="absolute inset-x-0 overflow-hidden bg-background" style={{ top: 'env(safe-area-inset-top)', bottom: BOTTOM_NAV_HEIGHT }}>
+      <div className="absolute inset-x-0 overflow-hidden bg-background" style={{ top: 'env(safe-area-inset-top)', bottom: `calc(${BOTTOM_NAV_HEIGHT} + env(safe-area-inset-bottom))` }}>
         <ReminderListDrawer
           reminders={reminders}
           onDelete={handleDelete}
@@ -316,7 +319,7 @@ export default function MapPage() {
       </div>
     ),
     settings: (
-      <div className="absolute inset-x-0 overflow-y-auto bg-background" style={{ top: 'env(safe-area-inset-top)', bottom: BOTTOM_NAV_HEIGHT }}>
+      <div className="absolute inset-x-0 overflow-y-auto bg-background" style={{ top: 'env(safe-area-inset-top)', bottom: `calc(${BOTTOM_NAV_HEIGHT} + env(safe-area-inset-bottom))` }}>
         <SettingsPanel
           user={user}
           onLogout={handleLogout}
@@ -329,7 +332,10 @@ export default function MapPage() {
   };
 
   return (
-    <div className="h-screen w-screen relative flex flex-col overflow-hidden">
+    <div
+      className="app-shell safe-area w-full relative flex flex-col overflow-hidden"
+      style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+    >
 
       {/* Top-right controls — only on Map tab, hidden in move/relocate mode */}
       {activeTab === 'map' && !hideMapUI && (
@@ -375,7 +381,7 @@ export default function MapPage() {
         </div>
       )}
 
-      {/* GeoPin mini-list — hidden in move/relocate mode */}
+      {/* GeoMark mini-list — hidden in move/relocate mode */}
       {activeTab === 'map' && !hideMapUI && (
         <div
           className="absolute left-3 z-[400]"

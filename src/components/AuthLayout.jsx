@@ -5,7 +5,7 @@ import { ArrowLeft } from "lucide-react";
 export default function AuthLayout({ icon: Icon, title, subtitle, footer, children, backTo }) {
   return (
     <div
-      className="min-h-screen flex flex-col bg-background"
+      className="app-shell flex flex-col bg-background"
       style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
       {/* Back button header */}

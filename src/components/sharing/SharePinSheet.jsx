@@ -80,7 +80,7 @@ export default function SharePinSheet({ open, onOpenChange, reminder, user }) {
     });
     setShares(prev => [...prev, record]);
     setSharingWith(null);
-    toast({ title: 'Shared!', description: `Pin shared with ${friend.friend_name || friend.friend_email}` });
+    toast({ title: 'Shared!', description: `Mark shared with ${friend.friend_name || friend.friend_email}` });
   };
 
   const revokeShare = async (id) => {
@@ -107,7 +107,7 @@ export default function SharePinSheet({ open, onOpenChange, reminder, user }) {
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2 font-heading">
             <Share2 className="w-5 h-5 text-primary" />
-            Share Pin
+            Share Mark
           </SheetTitle>
           <SheetDescription>{reminder.title}</SheetDescription>
         </SheetHeader>
@@ -119,7 +119,7 @@ export default function SharePinSheet({ open, onOpenChange, reminder, user }) {
               <Link2 className="w-4 h-4 text-muted-foreground" />
               <h3 className="text-sm font-semibold text-foreground">Public link</h3>
             </div>
-            <p className="text-xs text-muted-foreground">Anyone with the link can view this pin — no sign-in needed.</p>
+            <p className="text-xs text-muted-foreground">Anyone with the link can view this mark — no sign-in needed.</p>
 
             {publicLinks.length > 0 ? (
               <div className="space-y-2">

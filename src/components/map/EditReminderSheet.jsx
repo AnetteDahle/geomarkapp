@@ -93,7 +93,7 @@ export default function EditReminderSheet({ open, onOpenChange, reminder, onSave
               onClick={handleChangeLocation}
             >
               <MapPin className="w-4 h-4 mr-2" />
-              Move pin on map
+              Move mark on map
             </Button>
           )}
 

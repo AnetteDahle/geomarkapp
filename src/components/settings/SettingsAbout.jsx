@@ -7,15 +7,15 @@ const APP_VERSION = '1.0.0';
 const LEGAL_SECTIONS = [
   {
     title: 'Terms of Service',
-    content: `By using GeoPin you agree to these terms. GeoPin is provided "as is" without warranty. You must not misuse the service. We reserve the right to suspend accounts that violate our policies. Location data is stored on your device or our secure servers and is never sold to third parties.`,
+    content: `By using GeoMark you agree to these terms. GeoMark is provided "as is" without warranty. You must not misuse the service. We reserve the right to suspend accounts that violate our policies. Location data is stored on your device or our secure servers and is never sold to third parties.`,
   },
   {
     title: 'Privacy Policy',
-    content: `GeoPin collects your location only while the app is active in order to trigger reminders. We do not share your location data with any third parties. Reminder content is stored securely. You may delete your account and all associated data at any time from the Account settings.`,
+    content: `GeoMark collects your location only while the app is active in order to trigger reminders. We do not share your location data with any third parties. Reminder content is stored securely. You may delete your account and all associated data at any time from the Account settings.`,
   },
   {
     title: 'Licenses',
-    content: `GeoPin uses OpenStreetMap data © OpenStreetMap contributors (ODbL). Map tiles © OpenStreetMap contributors. React, Leaflet, and other open-source libraries are used under their respective licenses.`,
+    content: `GeoMark uses OpenStreetMap data © OpenStreetMap contributors (ODbL). Map tiles © OpenStreetMap contributors. React, Leaflet, and other open-source libraries are used under their respective licenses.`,
   },
 ];
 
@@ -47,13 +47,13 @@ export default function SettingsAbout({ onShowOnboarding }) {
           <MapPin className="w-6 h-6 text-primary" />
         </div>
         <div>
-          <h2 className="text-base font-semibold text-foreground">GeoPin</h2>
+          <h2 className="text-base font-semibold text-foreground">GeoMark</h2>
           <p className="text-xs text-muted-foreground">Version {APP_VERSION}</p>
         </div>
       </div>
 
       <p className="text-sm text-muted-foreground">
-        Drop pins on the map and get reminded when you're nearby. Built for Android and iOS.
+        Drop marks on the map and get reminded when you're nearby. Built for Android and iOS.
       </p>
 
       {onShowOnboarding && (

@@ -179,7 +179,7 @@ export default function ReminderListDrawer({ reminders, onDelete, onEdit, onArch
         <div className="text-center py-12 text-muted-foreground">
           <MapPin className="w-10 h-10 mx-auto mb-3 opacity-30" />
           <p className="text-sm">No active reminders</p>
-          <p className="text-xs mt-1">Tap the map to drop a pin</p>
+          <p className="text-xs mt-1">Tap the map to set a mark</p>
         </div>
       )}
       {tab === 'archived' && archived.length === 0 && (

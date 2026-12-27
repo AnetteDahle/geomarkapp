@@ -151,7 +151,7 @@ export default function CreateReminderSheet({ open, onOpenChange, location, onCr
             />
           </div>
 
-          {/* Move pin on map button — only shown on mobile (touch devices) */}
+          {/* Move mark on map button — only shown on mobile (touch devices) */}
           {onMovePinStart && (
             <Button
               type="button"
@@ -160,7 +160,7 @@ export default function CreateReminderSheet({ open, onOpenChange, location, onCr
               onClick={onMovePinStart}
             >
               <Move className="w-4 h-4 mr-2" />
-              Move pin on map
+              Move mark on map
             </Button>
           )}
 

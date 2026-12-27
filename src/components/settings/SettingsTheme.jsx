@@ -28,7 +28,7 @@ export default function SettingsTheme() {
   return (
     <div className="space-y-4">
       <h2 className="text-base font-semibold text-foreground">Theme</h2>
-      <p className="text-sm text-muted-foreground">Choose how GeoPin looks on your device.</p>
+      <p className="text-sm text-muted-foreground">Choose how GeoMark looks on your device.</p>
       <div className="grid grid-cols-3 gap-3">
         {OPTIONS.map(({ id, label, icon: Icon }) => (
           <button

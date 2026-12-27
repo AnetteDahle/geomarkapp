@@ -44,13 +44,13 @@ export default function GeoPinMiniList({ reminders, onZoomTo }) {
 
   return (
     <>
-      {/* GeoPin badge trigger */}
+      {/* GeoMark badge trigger */}
       <button
         onClick={() => setOpen(true)}
         className="bg-card/90 backdrop-blur-md rounded-xl shadow-lg px-4 py-2.5 flex items-center gap-2 border border-border/50 min-h-[44px] hover:bg-card transition-colors pointer-events-auto"
       >
         <MapPin className="w-5 h-5 text-primary" />
-        <span className="font-heading font-bold text-sm">GeoPin</span>
+        <span className="font-heading font-bold text-sm">GeoMark</span>
         {active.length > 0 && (
           <span className="text-xs bg-primary text-primary-foreground rounded-full px-1.5 py-0.5 font-medium">
             {active.length}
@@ -85,7 +85,7 @@ export default function GeoPinMiniList({ reminders, onZoomTo }) {
               <div className="flex items-center justify-between px-4 py-3 border-b border-border">
                 <div className="flex items-center gap-2">
                   <MapPin className="w-4 h-4 text-primary" />
-                  <span className="font-heading font-semibold text-sm">Pins</span>
+                  <span className="font-heading font-semibold text-sm">Marks</span>
                   <span className="text-xs text-muted-foreground">({active.length})</span>
                 </div>
                 <button
@@ -116,7 +116,8 @@ export default function GeoPinMiniList({ reminders, onZoomTo }) {
                 {filtered.length === 0 ? (
                   <div className="text-center py-8 text-muted-foreground">
                     <MapPin className="w-8 h-8 mx-auto mb-2 opacity-30" />
-                    <p className="text-xs">No pins found</p>
+                    <p className="text-xs">No marks added yet</p>
+                    <p className="text-xs">Use the + symbol to add a mark</p>
                   </div>
                 ) : (
                   filtered.map((r) => (

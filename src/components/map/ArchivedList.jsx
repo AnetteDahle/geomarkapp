@@ -21,7 +21,7 @@ export default function ArchivedList({ reminders, onRevive, onDelete }) {
         <div className="text-center py-12 text-muted-foreground">
           <Archive className="w-10 h-10 mx-auto mb-3 opacity-30" />
           <p className="text-sm">No archived reminders</p>
-          <p className="text-xs mt-1">Archive pins to clean up your map view</p>
+          <p className="text-xs mt-1">Archive marks to clean up your map view</p>
         </div>
       ) : (
         <div className="space-y-3">

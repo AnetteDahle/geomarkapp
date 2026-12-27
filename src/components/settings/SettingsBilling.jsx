@@ -7,9 +7,9 @@ const MONTHLY_PRICE_ID = 'price_1TdHrmARaO84dWAXQYruJAXO';
 const YEARLY_PRICE_ID = 'price_1TdHrmARaO84dWAX5Ttuz1zp';
 
 const PREMIUM_FEATURES = [
-'Custom pin colors',
+'Custom mark colors',
 'Unlimited reminders',
-'Pin groups & organization',
+'Mark groups & organization',
 'Advanced tag filters',
 'Priority proximity alerts',
 'Data export (JSON/CSV)',
@@ -60,7 +60,7 @@ export default function SettingsBilling({ user }) {
     <div className="space-y-5">
       <div>
         <h2 className="font-heading font-bold text-lg text-foreground">Billing & Subscription</h2>
-        <p className="text-sm text-muted-foreground mt-1">Upgrade to GeoPin Premium for all features.</p>
+        <p className="text-sm text-muted-foreground mt-1">Upgrade to GeoMark Premium for all features.</p>
       </div>
 
       {/* Billing toggle */}

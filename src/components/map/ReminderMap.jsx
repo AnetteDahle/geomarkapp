@@ -134,7 +134,7 @@ export default function ReminderMap({
   const center = userPosition ? [userPosition.lat, userPosition.lng] : defaultCenter;
 
   return (
-    <div className="relative w-full" style={{ height: '99%' }}>
+    <div className="relative h-full" style={{ height: '99%' }}>
       <MapContainer center={center} zoom={13} className="h-full w-full rounded-lg z-0">
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
