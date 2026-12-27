@@ -3,9 +3,6 @@ import { Check, Zap, Star, Crown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { base44 } from '@/api/base44Client';
 
-const MONTHLY_PRICE_ID = 'price_1TdHrmARaO84dWAXQYruJAXO';
-const YEARLY_PRICE_ID = 'price_1TdHrmARaO84dWAX5Ttuz1zp';
-
 const PREMIUM_FEATURES = [
 'Custom mark colors',
 'Unlimited reminders',
@@ -31,25 +28,27 @@ export default function SettingsBilling({ user }) {
 
   if (!user) return <GuestView />;
 
-  const handleSubscribe = async (priceId, interval) => {
-    const isIframe = window.self !== window.top;
-    if (isIframe) {
-      alert('Checkout only works from the published app. Please open the app directly.');
+  const handleSubscribe = async (interval) => {
+    const isFramed = window.self !== window.top;
+    const checkoutTab = isFramed ? window.open('', '_blank') : null;
+    if (isFramed && !checkoutTab) {
+      alert('Allow popups to continue to checkout.');
       return;
     }
+    if (checkoutTab) checkoutTab.opener = null;
 
     setLoading(interval);
     try {
-      const res = await base44.functions.invoke('createCheckoutSession', {
-        priceId,
-        userEmail: user.email,
-        successUrl: `${window.location.origin}/app?subscription=success`,
-        cancelUrl: `${window.location.origin}/app?subscription=cancelled`
-      });
-      if (res.data?.url) {
-        window.location.href = res.data.url;
+      const res = await base44.functions.invoke('createCheckoutSession', { plan: interval });
+      const url = res.data?.url;
+      if (!url) throw new Error('Checkout could not be started');
+      if (checkoutTab) {
+        checkoutTab.location.replace(url);
+      } else {
+        window.location.assign(url);
       }
     } catch (err) {
+      checkoutTab?.close();
       console.error('Checkout error:', err);
     } finally {
       setLoading(null);
@@ -130,10 +129,7 @@ export default function SettingsBilling({ user }) {
           </ul>
           <Button
             className="w-full"
-            onClick={() => handleSubscribe(
-              billing === 'monthly' ? MONTHLY_PRICE_ID : YEARLY_PRICE_ID,
-              billing
-            )}
+            onClick={() => handleSubscribe(billing)}
             disabled={!!loading}>
             
             {loading === billing ?

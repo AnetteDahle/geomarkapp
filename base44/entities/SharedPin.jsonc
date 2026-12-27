@@ -16,7 +16,21 @@
     },
     "share_token": {
       "type": "string",
-      "description": "Unique token for public link sharing"
+      "description": "Unique token for public link sharing",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "share_type": {
       "type": "string",

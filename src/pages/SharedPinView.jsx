@@ -29,10 +29,10 @@ export default function SharedPinView() {
 
   useEffect(() => {
     if (!token) { setError(true); setLoading(false); return; }
-    base44.entities.SharedPin.filter({ share_token: token, share_type: 'public_link' })
-      .then(results => {
-        if (!results.length) { setError(true); }
-        else { setData(results[0]); }
+    base44.functions.invoke('getSharedPin', { token })
+      .then(res => {
+        if (res.data?.found) { setData(res.data.pin); }
+        else { setError(true); }
         setLoading(false);
       })
       .catch(() => { setError(true); setLoading(false); });
@@ -57,7 +57,7 @@ export default function SharedPinView() {
     );
   }
 
-  const pin = data.reminder_snapshot || {};
+  const pin = data || {};
   const subItems = pin.sub_items || [];
 
   const toggleItem = (id) => setCheckedItems(prev => ({ ...prev, [id]: !prev[id] }));

@@ -12,7 +12,7 @@ export default function SettingsProfile({ user }) {
     if (!file) return;
     setUploading(true);
     try {
-      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      const { file_url } = await base44.integrations.Core.UploadPublicFile({ file });
       await base44.auth.updateMe({ avatar_url: file_url });
       setAvatarUrl(file_url);
     } finally {

@@ -1,35 +1,51 @@
 import Stripe from 'npm:stripe@14.21.0';
 
-Deno.serve(async (req) => {
-  try {
-    const { priceId, successUrl, cancelUrl, userEmail } = await req.json();
+// Prices are server-owned: the client may only pick a plan name.
+const PLAN_PRICES = {
+  monthly: 'price_1TdHrmARaO84dWAXQYruJAXO',
+  yearly: 'price_1TdHrmARaO84dWAX5Ttuz1zp',
+};
 
+export default async function (req) {
+  try {
+    const { plan } = await req.json().catch(() => ({}));
+
+    const priceId = PLAN_PRICES[plan];
     if (!priceId) {
-      return Response.json({ error: 'priceId is required' }, { status: 400 });
+      return Response.json({ error: 'Invalid plan' }, { status: 400 });
     }
+
+    const appUrl = req.headers.get('X-Base44-App-Url');
+    if (!appUrl) {
+      console.error('Missing X-Base44-App-Url header');
+      return Response.json({ error: 'Unable to start checkout' }, { status: 500 });
+    }
+    const base = appUrl.replace(/\/+$/, '');
 
     const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY'));
+    const appId = Deno.env.get('BASE44_APP_ID');
 
-    const sessionParams = {
+    const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
       line_items: [{ price: priceId, quantity: 1 }],
-      success_url: successUrl || `${req.headers.get('origin')}/app?subscription=success`,
-      cancel_url: cancelUrl || `${req.headers.get('origin')}/app?subscription=cancelled`,
+      success_url: `${base}/app?subscription=success`,
+      cancel_url: `${base}/app?subscription=cancelled`,
       metadata: {
-        base44_app_id: Deno.env.get('BASE44_APP_ID'),
+        base44_app_id: appId,
+        plan,
       },
-    };
+      subscription_data: {
+        metadata: {
+          base44_app_id: appId,
+          plan,
+        },
+      },
+    });
 
-    if (userEmail) {
-      sessionParams.customer_email = userEmail;
-    }
-
-    const session = await stripe.checkout.sessions.create(sessionParams);
     console.log('Created checkout session:', session.id);
-
     return Response.json({ url: session.url, sessionId: session.id });
   } catch (error) {
-    console.error('Checkout session error:', error.message);
-    return Response.json({ error: error.message }, { status: 500 });
+    console.error('Checkout session error:', error);
+    return Response.json({ error: 'Unable to start checkout' }, { status: 500 });
   }
-});
+}
