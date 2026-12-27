@@ -24,6 +24,9 @@ const userIcon = new L.Icon({
   iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34], shadowSize: [41, 41],
 });
 
+// Some browsers report a position with NaN coordinates; Leaflet throws on those.
+const hasCoords = (lat, lng) => Number.isFinite(Number(lat)) && Number.isFinite(Number(lng));
+
 function MapCenterTracker({ onCenterChange, active }) {
   const map = useMapEvents({
     move() { if (active) onCenterChange(map.getCenter()); },
@@ -43,8 +46,8 @@ function FlyToUser({ userPosition }) {
   const map = useMap();
   const hasFlewRef = useRef(false);
   useEffect(() => {
-    if (userPosition && !hasFlewRef.current) {
-      map.flyTo([userPosition.lat, userPosition.lng], 15, { duration: 1.5 });
+    if (userPosition && !hasFlewRef.current && hasCoords(userPosition.lat, userPosition.lng)) {
+      map.flyTo([Number(userPosition.lat), Number(userPosition.lng)], 15, { duration: 1.5 });
       hasFlewRef.current = true;
     }
   }, [userPosition, map]);
@@ -57,8 +60,8 @@ function FlyToLocation({ flyTo }) {
   useEffect(() => {
     if (flyTo && flyTo !== prevRef.current) {
       prevRef.current = flyTo;
-      if (isFinite(flyTo.lat) && isFinite(flyTo.lng)) {
-        map.flyTo([flyTo.lat, flyTo.lng], flyTo.zoom || 16, { duration: 1.2 });
+      if (hasCoords(flyTo.lat, flyTo.lng)) {
+        map.flyTo([Number(flyTo.lat), Number(flyTo.lng)], flyTo.zoom || 16, { duration: 1.2 });
       }
     }
   }, [flyTo, map]);
@@ -69,9 +72,9 @@ function PanToUser({ trigger, userPosition }) {
   const map = useMap();
   const prevTrigger = useRef(null);
   useEffect(() => {
-    if (trigger && trigger !== prevTrigger.current && userPosition) {
+    if (trigger && trigger !== prevTrigger.current && userPosition && hasCoords(userPosition.lat, userPosition.lng)) {
       prevTrigger.current = trigger;
-      map.flyTo([userPosition.lat, userPosition.lng], 16, { duration: 1.2 });
+      map.flyTo([Number(userPosition.lat), Number(userPosition.lng)], 16, { duration: 1.2 });
     }
   }, [trigger, userPosition, map]);
   return null;
@@ -131,7 +134,8 @@ export default function ReminderMap({
   flyTo, panToUserTrigger,
 }) {
   const defaultCenter = [51.505, -0.09];
-  const center = userPosition ? [userPosition.lat, userPosition.lng] : defaultCenter;
+  const hasUserPosition = userPosition && hasCoords(userPosition.lat, userPosition.lng);
+  const center = hasUserPosition ? [Number(userPosition.lat), Number(userPosition.lng)] : defaultCenter;
 
   return (
     <div className="relative h-full" style={{ height: '99%' }}>
@@ -146,19 +150,19 @@ export default function ReminderMap({
         <FlyToLocation flyTo={flyTo} />
         <PanToUser trigger={panToUserTrigger} userPosition={userPosition} />
 
-        {userPosition && (
-          <Marker position={[userPosition.lat, userPosition.lng]} icon={userIcon}>
+        {hasUserPosition && (
+          <Marker position={[Number(userPosition.lat), Number(userPosition.lng)]} icon={userIcon}>
             <Popup><span className="font-medium">You are here</span></Popup>
           </Marker>
         )}
 
-        {!placingMode && selectedLocation && (
-          <Marker position={[selectedLocation.lat, selectedLocation.lng]}>
+        {!placingMode && selectedLocation && hasCoords(selectedLocation.lat, selectedLocation.lng) && (
+          <Marker position={[Number(selectedLocation.lat), Number(selectedLocation.lng)]}>
             <Popup><span className="text-sm">New reminder location</span></Popup>
           </Marker>
         )}
 
-        {reminders.filter(r => isFinite(r.latitude) && isFinite(r.longitude)).map((r) => (
+        {reminders.filter(r => hasCoords(r.latitude, r.longitude)).map((r) => (
           <React.Fragment key={r.id}>
             <ReminderMarker r={r} onDelete={onDelete} onEdit={onEdit} />
             <Circle

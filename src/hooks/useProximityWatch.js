@@ -25,6 +25,8 @@ export default function useProximityWatch(reminders, onProximity, powerSaving = 
 
   const checkProximity = useCallback((pos) => {
     const { latitude, longitude } = pos.coords;
+    // Some browsers report a fix with NaN coordinates; ignore those.
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return;
     setUserPosition({ lat: latitude, lng: longitude });
     lastPositionRef.current = { lat: latitude, lng: longitude };
 
