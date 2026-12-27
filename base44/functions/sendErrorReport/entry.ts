@@ -3,7 +3,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 // Narrow, app-specific operation: the recipient is fixed server-side and the
 // caller can only supply the report text. Reports require a signed-in user so
 // anonymous callers cannot flood the support inbox.
-const SUPPORT_EMAIL = 'support@geomark.app';
+const DEFAULT_SUPPORT_EMAIL = 'support@geomark.app';
 const MAX_DESCRIPTION_LENGTH = 4000;
 const ERROR_TYPES = ['App crash', 'Map not loading', 'Reminders not saving', 'Location not working', 'Sync issue', 'Other'];
 
@@ -29,9 +29,10 @@ export default async function (req) {
 
     const type = ERROR_TYPES.includes(errorType) ? errorType : 'Other';
     const reporter = user.email || 'Signed-in user';
+    const supportEmail = Deno.env.get('VITE_EMAIL') || DEFAULT_SUPPORT_EMAIL;
 
     await base44.asServiceRole.integrations.Core.SendEmail({
-      to: SUPPORT_EMAIL,
+      to: supportEmail,
       subject: `Error Report: ${type} - ${reporter}`,
       text: `Type: ${type}\n\nDescription:\n${text}\n\nUser: ${reporter}\nDate: ${new Date().toISOString()}`,
     });

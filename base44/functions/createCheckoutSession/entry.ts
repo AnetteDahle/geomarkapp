@@ -6,6 +6,23 @@ const PLAN_PRICES = {
   yearly: 'price_1TdHrmARaO84dWAX5Ttuz1zp',
 };
 
+// Only the app's own origin may receive the post-payment redirect. Add any
+// custom domain here before enabling checkout on it.
+const PUBLISHED_APP_URL = 'https://geopin.base44.app';
+
+const allowedAppOrigin = (headerValue) => {
+  if (!headerValue) return null;
+  try {
+    const url = new URL(headerValue);
+    if (url.protocol === 'https:' && url.origin === PUBLISHED_APP_URL) {
+      return url.origin;
+    }
+  } catch {
+    // fall through
+  }
+  return null;
+};
+
 export default async function (req) {
   try {
     const { plan } = await req.json().catch(() => ({}));
@@ -20,7 +37,11 @@ export default async function (req) {
       console.error('Missing X-Base44-App-Url header');
       return Response.json({ error: 'Unable to start checkout' }, { status: 500 });
     }
-    const base = appUrl.replace(/\/+$/, '');
+    const base = allowedAppOrigin(appUrl);
+    if (!base) {
+      console.error('Rejected untrusted X-Base44-App-Url:', appUrl);
+      return Response.json({ error: 'Unable to start checkout' }, { status: 400 });
+    }
 
     const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY'));
     const appId = Deno.env.get('BASE44_APP_ID');
