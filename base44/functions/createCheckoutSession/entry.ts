@@ -23,8 +23,15 @@ const allowedAppOrigin = (headerValue) => {
   return null;
 };
 
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+
 export default async function (req) {
   try {
+    const base44 = createClientFromRequest(req);
+     const user = await base44.auth.me().catch(() => null);
+    if (!user) {
+      return Response.json({ error: 'Authentication required' }, { status: 401 });
+    }
     const { plan } = await req.json().catch(() => ({}));
 
     const priceId = PLAN_PRICES[plan];

@@ -17,7 +17,7 @@ export default async function (req) {
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me().catch(() => null);
     if (!user) {
-      return Response.json({ error: 'Sign in to send a report' }, { status: 401 });
+      return Response.json({ error: 'Authentication required' }, { status: 401 });
     }
 
     const { errorType, description } = await req.json().catch(() => ({}));
@@ -29,7 +29,7 @@ export default async function (req) {
 
     const type = ERROR_TYPES.includes(errorType) ? errorType : 'Other';
     const reporter = user.email || 'Signed-in user';
-    const supportEmail = Deno.env.get('VITE_EMAIL') || DEFAULT_SUPPORT_EMAIL;
+    const supportEmail = Deno.env.get('SUPPORT_EMAIL') || DEFAULT_SUPPORT_EMAIL;
 
     await base44.asServiceRole.integrations.Core.SendEmail({
       to: supportEmail,
