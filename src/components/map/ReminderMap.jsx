@@ -27,6 +27,18 @@ const userIcon = new L.Icon({
 // Some browsers report a position with NaN coordinates; Leaflet throws on those.
 const hasCoords = (lat, lng) => Number.isFinite(Number(lat)) && Number.isFinite(Number(lng));
 
+// Leaflet's flyTo animation divides by the map size, so it produces NaN (and
+// throws) when the map has not been laid out yet. Jump instead in that case.
+function flyToSafe(map, lat, lng, zoom, options) {
+  if (!hasCoords(lat, lng)) return;
+  const size = map.getSize();
+  if (!size || size.x < 1 || size.y < 1) {
+    map.setView([Number(lat), Number(lng)], zoom || map.getZoom(), { animate: false });
+    return;
+  }
+  map.flyTo([Number(lat), Number(lng)], zoom, options);
+}
+
 function MapCenterTracker({ onCenterChange, active }) {
   const map = useMapEvents({
     move() { if (active) onCenterChange(map.getCenter()); },
@@ -47,7 +59,7 @@ function FlyToUser({ userPosition }) {
   const hasFlewRef = useRef(false);
   useEffect(() => {
     if (userPosition && !hasFlewRef.current && hasCoords(userPosition.lat, userPosition.lng)) {
-      map.flyTo([Number(userPosition.lat), Number(userPosition.lng)], 15, { duration: 1.5 });
+      flyToSafe(map, userPosition.lat, userPosition.lng, 15, { duration: 1.5 });
       hasFlewRef.current = true;
     }
   }, [userPosition, map]);
@@ -61,7 +73,7 @@ function FlyToLocation({ flyTo }) {
     if (flyTo && flyTo !== prevRef.current) {
       prevRef.current = flyTo;
       if (hasCoords(flyTo.lat, flyTo.lng)) {
-        map.flyTo([Number(flyTo.lat), Number(flyTo.lng)], flyTo.zoom || 16, { duration: 1.2 });
+        flyToSafe(map, flyTo.lat, flyTo.lng, flyTo.zoom || 16, { duration: 1.2 });
       }
     }
   }, [flyTo, map]);
@@ -74,7 +86,7 @@ function PanToUser({ trigger, userPosition }) {
   useEffect(() => {
     if (trigger && trigger !== prevTrigger.current && userPosition && hasCoords(userPosition.lat, userPosition.lng)) {
       prevTrigger.current = trigger;
-      map.flyTo([Number(userPosition.lat), Number(userPosition.lng)], 16, { duration: 1.2 });
+      flyToSafe(map, userPosition.lat, userPosition.lng, 16, { duration: 1.2 });
     }
   }, [trigger, userPosition, map]);
   return null;
