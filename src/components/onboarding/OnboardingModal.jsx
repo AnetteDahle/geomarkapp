@@ -80,19 +80,28 @@ export default function OnboardingModal({ open, onDismiss }) {
 
   return (
     <div
-      className="fixed inset-0 z-[2000] flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm px-4 pb-4 sm:pb-0"
+      className="fixed inset-0 z-[2000] flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm px-4"
+      // Size the overlay to the *visible* viewport (dvh) and let it scroll, so
+      // the action row can never end up hidden behind a mobile browser's
+      // URL bar/toolbar. The card is bottom-aligned on phones, so without this
+      // the Skip/Next buttons sit under the chrome and can't be tapped.
+      style={{
+        height: '100dvh',
+        paddingBottom: 'max(1rem, env(safe-area-inset-bottom))',
+        paddingTop: 'env(safe-area-inset-top)',
+      }}
       role="dialog"
       aria-modal="true"
       aria-label="Onboarding"
-      onMouseDown={(e) => { if (e.target === e.currentTarget) handleDismiss(); }}
+      onClick={(e) => { if (e.target === e.currentTarget) handleDismiss(); }}
     >
       <motion.div
         initial={{ opacity: 0, y: 40 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 40 }}
         transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-        className="relative bg-card rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden"
-        onMouseDown={(e) => e.stopPropagation()}
+        className="relative bg-card rounded-2xl shadow-2xl w-full max-w-sm max-h-full overflow-y-auto"
+        onClick={(e) => e.stopPropagation()}
       >
         {/* Progress bar */}
         <div className="flex gap-1 p-4 pb-0">
