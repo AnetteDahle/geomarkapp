@@ -76,7 +76,7 @@ export default function MapPage() {
   const [activeTags, setActiveTags] = useState([...ALL_TAGS]);
   const [filterOpen, setFilterOpen] = useState(false);
   const [powerSaving, setPowerSaving] = useState(
-    () => localStorage.getItem('geopin_power_saving') === 'true'
+    () => localStorage.getItem('geomark_power_saving') === 'true'
   );
   const [flyTo, setFlyTo] = useState(null);
   const [panToUserTrigger, setPanToUserTrigger] = useState(0);
@@ -84,7 +84,7 @@ export default function MapPage() {
   // Onboarding
   const [showOnboarding, setShowOnboarding] = useState(() => {
     try {
-      return !localStorage.getItem('geopin_onboarded');
+      return !localStorage.getItem('geomark_onboarded');
     } catch {
       return true;
     }
@@ -93,7 +93,7 @@ export default function MapPage() {
     // Close the modal first — never let a storage failure block dismissing it.
     setShowOnboarding(false);
     try {
-      localStorage.setItem('geopin_onboarded', '1');
+      localStorage.setItem('geomark_onboarded', '1');
     } catch {
       // Storage unavailable (private mode / quota) — dismissal still works for this session.
     }
@@ -104,7 +104,7 @@ export default function MapPage() {
   const transferShownRef = useRef(false);
   useEffect(() => {
     if (user && !isGuest && !transferShownRef.current) {
-      const raw = localStorage.getItem('geopin_local_reminders');
+      const raw = localStorage.getItem('geomark_local_reminders');
       const localPins = raw ? JSON.parse(raw) : [];
       if (localPins.length > 0) {
         transferShownRef.current = true;
@@ -114,7 +114,7 @@ export default function MapPage() {
   }, [user, isGuest]);
 
   const handleTransfer = useCallback(async () => {
-    const raw = localStorage.getItem('geopin_local_reminders');
+    const raw = localStorage.getItem('geomark_local_reminders');
     const localPins = raw ? JSON.parse(raw) : [];
     await Promise.all(localPins.map(p => cloud.create({
       title: p.title, note: p.note, address: p.address,
@@ -123,7 +123,7 @@ export default function MapPage() {
       tag: p.tag, scheduled_time: p.scheduled_time,
       sub_items: p.sub_items, archived: p.archived,
     })));
-    localStorage.removeItem('geopin_local_reminders');
+    localStorage.removeItem('geomark_local_reminders');
     setShowTransfer(false);
   }, [cloud]);
 
@@ -231,7 +231,7 @@ export default function MapPage() {
 
   const handleTogglePowerSaving = useCallback((val) => {
     setPowerSaving(val);
-    localStorage.setItem('geopin_power_saving', String(val));
+    localStorage.setItem('GeoMark_power_saving', String(val));
   }, []);
 
   const handleLogout = () => base44.auth.logout('/');

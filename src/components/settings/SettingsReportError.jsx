@@ -18,7 +18,7 @@ export default function SettingsReportError({ user }) {
     setSending(true);
     try {
       await base44.integrations.Core.SendEmail({
-        to: 'support@geopin.app',
+        to: 'support@geomark.app',
         subject: `Error Report: ${errorType || 'General'} — ${user?.email || 'Guest'}`,
         body: `Type: ${errorType || 'Not specified'}\n\nDescription:\n${description}\n\nUser: ${user?.email || 'Guest'}\nDate: ${new Date().toISOString()}`,
       });

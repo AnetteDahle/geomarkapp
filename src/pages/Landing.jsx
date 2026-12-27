@@ -29,7 +29,7 @@ export default function Landing() {
         </motion.div>
 
         <h1 className="font-heading text-4xl md:text-5xl font-bold tracking-tight text-foreground">
-          GeoPin
+          GeoMark
         </h1>
         <p className="mt-4 text-muted-foreground text-lg leading-relaxed max-w-md mx-auto">
           Drop pins on the map and get reminded when you're nearby. Never forget a thing at a place again.
