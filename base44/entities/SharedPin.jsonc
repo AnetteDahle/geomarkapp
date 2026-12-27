@@ -42,7 +42,21 @@
     },
     "reminder_snapshot": {
       "type": "object",
-      "description": "Snapshot of reminder data for public link access"
+      "description": "Snapshot of reminder data for public link access",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "expires_at": {
       "type": "string",

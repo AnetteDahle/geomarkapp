@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { base44 } from '@/api/base44Client';
+import { Link } from 'react-router-dom';
 
 const ERROR_TYPES = ['App crash', 'Map not loading', 'Reminders not saving', 'Location not working', 'Sync issue', 'Other'];
 
@@ -12,10 +13,12 @@ export default function SettingsReportError({ user }) {
   const [description, setDescription] = useState('');
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
+  const [error, setError] = useState('');
 
   const handleSend = async () => {
     if (!description.trim()) return;
     setSending(true);
+    setError('');
     try {
       await base44.functions.invoke('sendErrorReport', {
         errorType,
@@ -25,12 +28,23 @@ export default function SettingsReportError({ user }) {
       setDescription('');
       setErrorType('');
     } catch {
-      // still show success to user
-      setSent(true);
+      setError('Could not send your report. Please try again.');
     } finally {
       setSending(false);
     }
   };
+
+  if (!user) {
+    return (
+      <div className="text-center py-6">
+        <AlertTriangle className="w-10 h-10 text-primary mx-auto mb-3" />
+        <p className="text-sm text-muted-foreground mb-4">Sign in to send an error report.</p>
+        <Link to="/login">
+          <Button className="h-11 px-6">Sign in</Button>
+        </Link>
+      </div>
+    );
+  }
 
   if (sent) {
     return (
@@ -91,6 +105,8 @@ export default function SettingsReportError({ user }) {
         <Send className="w-4 h-4 mr-2" />
         {sending ? 'Sending…' : 'Send report'}
       </Button>
+
+      {error && <p className="text-xs text-destructive">{error}</p>}
 
       <div className="flex items-start gap-2 p-3 rounded-lg bg-muted/40 border border-border">
         <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
