@@ -14,12 +14,20 @@ export default function SettingsReportError({ user }) {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
+  const email = import.meta.env.VITE_EMAIL;
 
   const handleSend = async () => {
     if (!description.trim()) return;
     setSending(true);
     setError('');
     try {
+
+      await base44.integrations.Core.SendEmail({
+        to: email,
+        subject: `Error Report: ${errorType || 'General'} — ${user?.email || 'Guest'}`,
+        body: `Type: ${errorType || 'Not specified'}\n\nDescription:\n${description}\n\nUser: ${user?.email || 'Guest'}\nDate: ${new Date().toISOString()}`,
+      });
+
       await base44.functions.invoke('sendErrorReport', {
         errorType,
         description,
