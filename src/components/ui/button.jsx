@@ -34,10 +34,13 @@ const buttonVariants = cva(
   }
 )
 
-const Button = React.forwardRef(({ className, variant, size, asChild = false, ...props }, ref) => {
+const Button = React.forwardRef(({ className, variant, size, asChild = false, type, ...props }, ref) => {
   const Comp = asChild ? Slot : "button"
   return (
     (<Comp
+      // Default to type="button" so buttons inside forms never trigger an
+      // accidental submit; pass type="submit" explicitly when needed.
+      type={asChild ? undefined : type ?? "button"}
       className={cn(buttonVariants({ variant, size, className }))}
       ref={ref}
       {...props} />)

@@ -4,7 +4,13 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  logLevel: 'error', // Suppress warnings, only show errors
+  server: {
+    host: 'localhost',
+    port: 5000,
+    strictPort: false,
+    open: true, 
+  },
+  logLevel: 'info', 
   plugins: [
     base44({
       // Support for legacy code that imports the base44 SDK with @/integrations, @/entities, etc.

@@ -79,10 +79,21 @@ export default function MapPage() {
   const [panToUserTrigger, setPanToUserTrigger] = useState(0);
 
   // Onboarding
-  const [showOnboarding, setShowOnboarding] = useState(() => !localStorage.getItem('geopin_onboarded'));
+  const [showOnboarding, setShowOnboarding] = useState(() => {
+    try {
+      return !localStorage.getItem('geopin_onboarded');
+    } catch {
+      return true;
+    }
+  });
   const dismissOnboarding = useCallback(() => {
-    localStorage.setItem('geopin_onboarded', '1');
+    // Close the modal first — never let a storage failure block dismissing it.
     setShowOnboarding(false);
+    try {
+      localStorage.setItem('geopin_onboarded', '1');
+    } catch {
+      // Storage unavailable (private mode / quota) — dismissal still works for this session.
+    }
   }, []);
 
   // Transfer local→cloud dialog
