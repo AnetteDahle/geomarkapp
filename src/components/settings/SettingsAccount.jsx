@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
-import { Trash2, LogOut, KeyRound, Monitor, Smartphone, Globe, X } from 'lucide-react';
+import { Trash2, LogOut, KeyRound, Monitor, Smartphone, Globe, X, MailX } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { formatDistanceToNow } from 'date-fns';
@@ -88,6 +88,19 @@ export default function SettingsAccount({ user, onLogout, onDeleteAllData }) {
             Change / reset password
           </Button>
         </Link>
+      </div>
+
+      <div className="border-t border-border pt-4 space-y-3">
+        <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">Emails</h3>
+        <Link to="/unsubscribe">
+          <Button variant="outline" className="w-full h-11">
+            <MailX className="w-4 h-4 mr-2" />
+            Unsubscribe from marketing emails
+          </Button>
+        </Link>
+        <p className="text-xs text-muted-foreground">
+          Receipts, password resets and other account emails are always sent.
+        </p>
       </div>
 
       {/* Active Sessions */}
