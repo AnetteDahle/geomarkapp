@@ -14,6 +14,7 @@ import Register from '@/pages/Register';
 import ForgotPassword from '@/pages/ForgotPassword';
 import ResetPassword from '@/pages/ResetPassword';
 import SharedPinView from '@/pages/SharedPinView';
+import Unsubscribe from '@/pages/Unsubscribe';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError } = useAuth();
@@ -43,6 +44,7 @@ const AuthenticatedApp = () => {
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/shared/:token" element={<SharedPinView />} />
+      <Route path="/unsubscribe" element={<Unsubscribe />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );
