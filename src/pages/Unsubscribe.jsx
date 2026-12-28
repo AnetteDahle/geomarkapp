@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, MailCheck, MailX, AlertTriangle, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -13,10 +13,16 @@ import {
 
 const inPreview = () => window.self !== window.top || /^preview(-sandbox)?--/.test(window.location.hostname);
 
+const readToken = () => new URLSearchParams(window.location.hash.slice(1)).get('token');
+
 export default function Unsubscribe() {
-  const [token, setToken] = useState(null);
-  const [status, setStatus] = useState('confirm');
-  const [previewMode, setPreviewMode] = useState(false);
+  // Resolved before the first paint so the confirm step never flashes.
+  const [token] = useState(readToken);
+  const [previewMode] = useState(() => !readToken() && inPreview());
+  const [status, setStatus] = useState(() => {
+    if (readToken()) return 'confirm';
+    return inPreview() ? 'done' : 'invalid';
+  });
 
   const send = async (value) => {
     setStatus('sending');
@@ -34,21 +40,6 @@ export default function Unsubscribe() {
     }
   };
 
-  useEffect(() => {
-    const value = new URLSearchParams(window.location.hash.slice(1)).get('token');
-    if (!value) {
-      if (inPreview()) {
-        setPreviewMode(true);
-        setStatus('done');
-      } else {
-        setStatus('invalid');
-      }
-      return;
-    }
-    setToken(value);
-    setStatus('confirm');
-  }, []);
-
   const dialogOpen = status === 'confirm' || status === 'sending' || status === 'error';
 
   const renderCard = () => {
@@ -65,10 +56,10 @@ export default function Unsubscribe() {
           )}
           <h1 className="font-heading font-bold text-xl text-foreground mb-2">You are unsubscribed</h1>
           <p className="text-sm text-muted-foreground mb-6">
-            You will no longer receive marketing emails from GeoMark. Receipts, password resets and other account emails will still arrive.
+            You will no longer receive marketing emails from GeoMark. Receipts, password resets and other account emails will still arrive. Your account stays signed in and everything else works as before.
           </p>
-          <Link to="/">
-            <Button variant="outline" className="h-11 px-6">Back to GeoMark</Button>
+          <Link to="/app">
+            <Button variant="outline" className="h-11 px-6">Back to the app</Button>
           </Link>
         </>
       );
